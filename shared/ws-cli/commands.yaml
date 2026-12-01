@@ -401,12 +401,12 @@ commands:
         ws-cli port clear
       commands:
         - name: ws-cli port clear
-          since: next
+          since: 0.6.2
           synopsis: Close the unused ports in the editor's Ports tab
           description: Close the forwarded ports in the editor's Ports tab whose process has exited. A port with a live process stays.
           usage: ws-cli port clear
         - name: ws-cli port list
-          since: next
+          since: 0.6.2
           synopsis: List the listening ports and which are public
           description: List the TCP ports listening in the workspace, whether each one is public or private, its public URLs, and its state in the editor's Ports tab.
           usage: ws-cli port list
@@ -414,12 +414,12 @@ commands:
             name: port_list
             access: read
         - name: ws-cli port share
-          since: next
+          since: 0.6.2
           synopsis: Make a forwarded port public until you stop
           description: Make a port answer on its proxy-domain host without the workspace sign-in, and keep it public while this command runs. Prints the public URLs; Ctrl+C, or `ws-cli port unshare` from any terminal, makes the port private again. Needs WS_SERVER_PROXY_ALLOW_PUBLIC and WS_SERVER_PROXY_DOMAIN. The /proxy/<port>/ path always needs sign-in.
           usage: ws-cli port share <port>
         - name: ws-cli port unshare
-          since: next
+          since: 0.6.2
           synopsis: Make a public port private
           description: 'End the share of a public port, whoever holds it: a `ws-cli port share` in another terminal exits, and a share set in the editor''s Ports view goes back to private.'
           usage: ws-cli port unshare <port>
@@ -558,7 +558,7 @@ commands:
               default: "false"
               usage: Also make the site public on its proxy-domain host until you stop; dotfiles, directory listings and links leaving the folder answer 404
         - name: ws-cli serve mcp
-          since: next
+          since: 0.6.2
           synopsis: Serve the workspace tools to AI agents over MCP
           description: 'Run a Model Context Protocol server on stdin and stdout, for an AI agent in the workspace to start. Its tools are the ws-cli commands that opt in: read-only ones by default, the ones that act on the workspace too with WS_AI_MCP_ALLOW_WRITE, narrowed to the groups or tools named in WS_AI_MCP_TOOLS.'
           usage: ws-cli serve mcp
