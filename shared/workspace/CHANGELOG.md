@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.6.2] — 2026-12-01
+
+### Added
+
+- ✨ Harden public ports and move to VS Code 1.148 *(#884)*
+- ✨ Run Docker and Podman nested in the workspace *(#883)*
+- ✨ Add `WS_SERVER_PROXY_ALLOW_PUBLIC` for public ports *(#860)*
+- ✨ Add the `ai` env group for the `ws-cli` MCP server *(#859)*
+- ✨ Add prek beside pre-commit in the image
+
+### Breaking
+
+- 💥 Slim the image with zstd layers and dpkg path excludes *(#882)*
+
+### Changed
+
+- ♻️ Use testshed 0.0.26 helpers in the tests
+
+### Dependencies
+
+- ⬆️ Bump `ws-server` and `ws-cli` for public ports *(#881)*
+
+### Fixed
+
+- 🐛 Resolve ws-cli's positional since markers on release
+
+### Performance
+
+- ⚡️ Copy ws-server right before the extensions install
+- ⚡️ Stamp the manifest last, pin ws-server by digest, move to prek *(#843)*
+
+### Removed
+
+- 🔥 Drop asset and manifest asserts ws-server's component tier holds
+
 ## [0.6.1] — 2026-11-08
 
 ### Added
