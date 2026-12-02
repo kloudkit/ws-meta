@@ -14,13 +14,29 @@ jobs:
       issues: write
 
     steps:
-      - name: 📥 Checkout ws-meta
-        uses: actions/checkout@v6
-
       - name: 📛 Check if title starts with emoji
-        uses: ./.github/actions/emoji-title-check
-        with:
-          title: ${{ github.event.issue.title }}
-          mode: comment
-          number: ${{ github.event.issue.number }}
-          token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          TITLE: ${{ github.event.issue.title }}
+          NUMBER: ${{ github.event.issue.number }}
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          allowed='✨📈🐛🚑🩹⚡♻️🚚🏗️🗑️🔥🔒🔐💥⬆️⬇️➕➖📝✅👷💚🎨🔧🚧🔖'
+          first=$(printf '%s' "${TITLE}" | grep -oP '^\X' || true)
+
+          if printf '%s' "${allowed}" | grep -qF -- "${first}"; then
+            echo "✓ '${first}' — valid gitmoji"
+            exit 0
+          fi
+
+          body=$(printf '%s\n' \
+            "👋 Thanks for opening this!" \
+            "" \
+            "We use a **gitmoji as the first character** of the title to keep things scannable. For example:" \
+            "" \
+            "- \`🐛 Bug: Crash when clicking Run\`" \
+            "- \`✨ Feature: Add dark mode\`" \
+            "" \
+            "Pick one from [gitmoji.dev](https://gitmoji.dev) and edit your title. Thanks! 🎉")
+
+          gh issue comment "${NUMBER}" --body "${body}"
