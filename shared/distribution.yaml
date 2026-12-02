@@ -6,9 +6,6 @@ shared/brand/app-icon-navy.png:
   - repo: ws-docs
     path: docs/public/logo.png
 
-  - repo: ws-server
-    path: src/server/browser/media/favicon.png
-
 shared/brand/banner-wordmark-blue.png:
   - repo: ws-docs
     path: docs/public/og-image.png
@@ -21,15 +18,9 @@ shared/brand/favicon-navy-glyphs.svg:
   - repo: ws-docs
     path: docs/public/logo.svg
 
-  - repo: ws-server
-    path: src/server/browser/media/logo.svg
-
 shared/brand/favicon-navy.ico:
   - repo: ws-docs
     path: docs/public/favicon.ico
-
-  - repo: ws-server
-    path: src/server/browser/media/favicon.ico
 
 ################################## workspace ###################################
 

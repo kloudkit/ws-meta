@@ -34,6 +34,7 @@ jobs:
     needs: resolve
     if: needs.resolve.outputs.matrix != '[]'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -51,7 +52,7 @@ jobs:
 
       - name: 📋 Copy files
         run: |
-          while IFS='|' read -r src dest pr; do
+          while IFS='|' read -r src dest _; do
             [ -z "$src" ] && continue
             mkdir -p "_target/$(dirname "$dest")"
             cp -r "$src" "_target/${dest}"
