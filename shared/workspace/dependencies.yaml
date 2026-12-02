@@ -359,14 +359,18 @@ dependencies:
       ldflags: -X github.com/derailed/k9s/cmd.version=v{version}
       module: github.com/derailed/k9s
       upgrade:
-        github.com/containerd/containerd: 1.7.33
-        github.com/containerd/containerd/v2: 2.2.7
+        github.com/aws/aws-sdk-go-v2/service/s3: 1.97.3
+        github.com/containerd/containerd: 1.7.36
+        github.com/containerd/containerd/v2: 2.2.10
         github.com/go-git/go-git/v5: 5.19.2
         github.com/go-jose/go-jose/v4: 4.1.6
-        github.com/klauspost/compress: 1.18.7
+        github.com/klauspost/compress: 1.20.2
+        github.com/moby/sys/user: 0.4.1
+        go.opentelemetry.io/otel/sdk: 1.47.0
+        go.opentelemetry.io/otel/trace: 1.47.0
         golang.org/x/crypto: 0.55.0
         golang.org/x/mod: 0.40.0
-        golang.org/x/net: 0.60.0
+        golang.org/x/net: 0.62.0
         golang.org/x/text: 0.41.0
         google.golang.org/grpc: 1.83.2
         oras.land/oras-go/v2: 2.6.2
@@ -393,12 +397,14 @@ dependencies:
       main: ./cmd/kube-linter
       module: golang.stackrox.io/kube-linter
       upgrade:
-        github.com/containerd/containerd: 1.7.33
-        github.com/klauspost/compress: 1.18.7
+        github.com/containerd/containerd: 1.7.36
+        github.com/google/cel-go: 0.29.0
+        github.com/klauspost/compress: 1.20.2
         golang.org/x/crypto: 0.55.0
-        golang.org/x/net: 0.60.0
+        golang.org/x/net: 0.62.0
         golang.org/x/text: 0.41.0
         google.golang.org/grpc: 1.83.2
+        helm.sh/helm/v3: 3.20.2
         oras.land/oras-go/v2: 2.6.2
     cmd: kube-linter version
     datasource: github-releases
@@ -734,16 +740,13 @@ dependencies:
     build:
       main: ./cmd/task
       module: github.com/go-task/task/v3
-      upgrade:
-        github.com/go-jose/go-jose/v4: 4.1.6
-        golang.org/x/net: 0.60.0
     cmd: task --version
     datasource: github-releases
     group: CLI Tools
     home: https://github.com/go-task/task
     license: MIT
     package: go-task/task
-    version: 3.54.0
+    version: 3.55.0
 
   uidmap:
     datasource: deb
