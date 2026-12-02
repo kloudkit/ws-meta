@@ -14,6 +14,7 @@ packages = {
   "ws-server%2Fcache": [],
   "ws-server%2Ftestbench": [],
   "workspace": [],
+  "workspace%2Fcache": [],
 }
 manifests = {}
 next_id = [1000]

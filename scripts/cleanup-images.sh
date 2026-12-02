@@ -4,7 +4,7 @@ set -euo pipefail
 
 OWNER="${OWNER:-kloudkit}"
 REGISTRY="${REGISTRY:-ghcr.io}"
-PACKAGES="${PACKAGES:-ws-server:ws-server ws-server/testbench:ws-server ws-server/cache:ws-server workspace:workspace}"
+PACKAGES="${PACKAGES:-ws-server:ws-server ws-server/testbench:ws-server ws-server/cache:ws-server workspace:workspace workspace/cache:workspace}"
 DRY_RUN="${DRY_RUN:-true}"
 BUILD_MAX_AGE_DAYS="${BUILD_MAX_AGE_DAYS:-30}"
 UNTAGGED_MAX_AGE_DAYS="${UNTAGGED_MAX_AGE_DAYS:-7}"
