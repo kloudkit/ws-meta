@@ -408,7 +408,7 @@ commands:
         - name: ws-cli port list
           since: 0.6.2
           synopsis: List the listening ports and which are public
-          description: List the TCP ports listening in the workspace, whether each one is public or private, its public URLs, and its state in the editor's Ports tab.
+          description: List the TCP ports listening in the workspace, other than the editor's own, whether each one is public or private, its public URLs, and its state in the editor's Ports tab.
           usage: ws-cli port list
           mcp:
             name: port_list
