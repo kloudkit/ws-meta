@@ -2,11 +2,11 @@
 name: 🚀 Mirror release
 
 on:
-  workflow_run:
-    workflows:
-      - 📦 Distribute shared files
-    types:
-      - completed
+  push:
+    branches:
+      - main
+    paths:
+      - shared/workspace/CHANGELOG.md
   workflow_dispatch:
 
 permissions:
@@ -20,9 +20,6 @@ jobs:
   release:
     name: 🏷️ Cut release from changelog
     runs-on: ubuntu-latest
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: 📥 Checkout ws-meta
