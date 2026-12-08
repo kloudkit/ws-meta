@@ -30,7 +30,7 @@ dependencies:
     group: Ansible
     home: https://github.com/ansible/ansible
     license: GPL 3
-    version: 2.22.0
+    version: 2.22.1
 
   ansible-lint:
     cmd: ansible-lint --version
@@ -77,7 +77,7 @@ dependencies:
     home: https://github.com/anthropics/claude-code
     license: Anthropic PBC
     package: anthropics/claude-code
-    version: 2.1.333
+    version: 2.1.339
 
   community.docker:
     datasource: galaxy-collection
@@ -91,7 +91,7 @@ dependencies:
     group: Ansible
     home: https://github.com/ansible-collections/community.general
     license: GPL 3
-    version: 14.0.1
+    version: 14.1.0
 
   containerd.io:
     cmd: containerd --version
@@ -117,7 +117,7 @@ dependencies:
     group: CLI Tools
     home: https://github.com/streetsidesoftware/cspell
     license: MIT
-    version: 10.6.0
+    version: 10.7.0
 
   curl:
     cmd: curl --version
@@ -543,7 +543,7 @@ dependencies:
     group: Python
     home: https://github.com/notypecheck/passlib
     license: BSD
-    version: 1.9.5
+    version: 1.9.6
 
   passt:
     cmd: pasta --version
@@ -575,7 +575,7 @@ dependencies:
     home: https://pixi.sh
     license: BSD 3
     package: prefix-dev/pixi
-    version: 0.85.0
+    version: 0.86.0
 
   pnpm:
     cmd: pnpm --version
@@ -584,7 +584,7 @@ dependencies:
     home: https://github.com/pnpm/pnpm
     license: MIT
     package: pnpm
-    version: 12.25.1
+    version: 12.26.0
 
   podman:
     cmd: podman --version
@@ -611,7 +611,7 @@ dependencies:
     home: https://github.com/j178/prek
     license: MIT
     package: j178/prek
-    version: 0.5.12
+    version: 0.6.1
 
   ps:
     cmd: ps --version
@@ -629,7 +629,7 @@ dependencies:
     home: https://github.com/pylint-dev/pylint
     license: GPL 2
     tool: true
-    version: 4.1.4
+    version: 4.1.5
 
   pyrefly:
     cmd: pyrefly --version
@@ -638,7 +638,7 @@ dependencies:
     home: https://github.com/facebook/pyrefly
     license: MIT
     tool: true
-    version: 1.5.0
+    version: 1.5.2
 
   Python:
     cmd: python3 --version
@@ -686,7 +686,7 @@ dependencies:
     home: https://github.com/koalaman/shellcheck
     license: GPL 3
     package: koalaman/shellcheck
-    version: 0.11.0
+    version: 0.12.0
 
   slirp4netns:
     cmd: slirp4netns --version
@@ -768,7 +768,7 @@ dependencies:
     home: https://github.com/astral-sh/uv
     package: astral-sh/uv
     license: MIT
-    version: 0.13.10
+    version: 0.13.13
 
   vim:
     cmd: vim --version
