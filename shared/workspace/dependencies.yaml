@@ -503,7 +503,7 @@ dependencies:
     home: https://nodejs.org
     license: MIT
     package: nodejs
-    version: 24.23.0
+    version: 24.24.0
 
   npm:
     cmd: npm --version
@@ -629,7 +629,7 @@ dependencies:
     home: https://github.com/pylint-dev/pylint
     license: GPL 2
     tool: true
-    version: 4.1.5
+    version: 4.2.0
 
   pyrefly:
     cmd: pyrefly --version
@@ -651,7 +651,7 @@ dependencies:
 
   python-environment-tools:
     cmd: /usr/libexec/python-environment-tools/pet --version
-    currentDigest: 046d55f381f4ebc5d8ca2443c8a7c457aacc1ca2
+    currentDigest: d0ceabc73205c26094566b7a1cd24dfc5dbba213
     currentValue: main
     datasource: git-refs
     group: Python
@@ -788,7 +788,7 @@ dependencies:
 
   ws-cli:
     cmd: ws-cli --version
-    currentDigest: 3f1f1236a4dcd6c4fe948de88faa86680fa2124d
+    currentDigest: a8f6879917c65cce2e7eca14d743d887115e2b89
     currentValue: main
     datasource: git-refs
     home: https://github.com/kloudkit/ws-cli
