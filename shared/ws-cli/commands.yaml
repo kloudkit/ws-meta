@@ -118,14 +118,21 @@ commands:
               usage: Open in the current window as a tab (default)
             - name: selection
               usage: 'Select a range: LINE:COL[-LINE:COL] (1-based)'
+            - name: timeout
+              default: 3s
+              usage: How long to wait for the editor to answer, such as 10s
         - name: ws-cli editor reveal
           since: 0.6.1
           synopsis: Reveal a file or folder in the Explorer sidebar
           description: Show and select a workspace file or folder in the editor's Explorer sidebar without opening it, like the Reveal in Explorer View action. Blocked over SSH.
-          usage: ws-cli editor reveal <path>
+          usage: ws-cli editor reveal <path> [flags]
           mcp:
             name: editor_reveal
             access: write
+          options:
+            - name: timeout
+              default: 3s
+              usage: How long to wait for the editor to answer, such as 10s
         - name: ws-cli editor selection
           since: 0.5.0
           synopsis: Show the active editor's current selection
@@ -145,6 +152,9 @@ commands:
               usage: Working directory for the terminal
             - name: name
               usage: Terminal tab name
+            - name: timeout
+              default: 3s
+              usage: How long to wait for the editor to answer, such as 10s
     - name: ws-cli feature
       since: 0.2.0
       synopsis: Install additional pre-configured features
