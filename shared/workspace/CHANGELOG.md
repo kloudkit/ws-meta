@@ -1,61 +1,190 @@
 # Changelog
 
+## [0.7.0] — 2026-12-16
+
+### Added
+
+- ✨ Run Docker and Podman nested in privileged, Sysbox or user-namespace Kubernetes pods *(#913)*
+- ✨ Keep Docker's containers under the workspace's memory limit with `WS_DOCKER_MEMORY_HEADROOM` *(#913)*
+- ✨ Give every shell, `sudo`, SSH session, startup script and the editor one environment, `/etc/workspace/env` *(#916)*
+- ✨ Carry a `-e` value for a workspace variable, such as `EDITOR`, into SSH and `sudo` shells too *(#916)*
+- ✨ Give root shells the workspace prompt, with `root` in red, and their own history in `/root/.ws` *(#916)*
+- ✨ Link mounts from outside the root into `/workspace/.mounts` with `WS_SERVER_ROOT_MOUNTS` *(#940)*
+- ✨ Name the extra-mounts folder with `WS_SERVER_ROOT_MOUNTS_NAME`
+- ✨ Put `~/.ws/bin` first on `PATH` for your own executables
+- ✨ List each feature option with its default in `ws-cli feature info` *(#917, ws-cli)*
+- ✨ Wait longer for the editor with `--timeout` on `ws-cli editor open`, `reveal` and `terminal` *(ws-cli)*
+- ✨ Warn at startup about a zsh plugin in `WS_ZSH_PLUGINS` that is not installed *(#940)*
+
+### Breaking
+
+- 💥 Remove `pre-commit`; `prek` runs the same hooks
+- 💥 Give a bare `docker exec` only `PATH`; tool homes such as `CARGO_HOME` need a shell, as in `bash -c` *(#916)*
+- 💥 Run `sudo -E` with root's `HOME`, so tool homes resolve under `/root`; run `cargo` as `kloud` *(#916)*
+- 💥 Point the CA variables at the system bundle; `workspace-bundle.crt` and `ca-bundle.env` are gone *(#916)*
+- 💥 Set `YAMLLINT_CONFIG_FILE`, so `~/.config/yamllint/config` is ignored; use a project `.yamllint` *(#941)*
+- 💥 Rename the `helm-extras` and `image-extras` URL options to `install_url_<tool>`; old names are ignored *(#917)*
+- 💥 Rename the `dotnet` feature's `dotnet_version` option to `version` *(#917)*
+- 💥 Match `binary_member` by file name in custom playbooks; `binary_archive` is no longer read *(#915)*
+
+### Changed
+
+- ♻️ Load zsh plugins in the order given; the merged list is now `$WS__ZSH_PLUGINS` *(#916)*
+- ♻️ Ship the prompt config in `/etc/workspace/starship`, copied to `~/.config` only when missing *(#916)*
+- ♻️ Always show `root` in the prompt, even with `WS_TERMINAL_PROMPT_HIDE_USER` *(#916)*
+- ♻️ Put `kloud`'s tool folders on every user's `PATH`, so `sudo -i` and `su -` find them *(#916)*
+- ♻️ Write interactive bash history to the shared file in `~/.ws/history` *(#916)*
+- ♻️ Contain Docker's cgroups under the workspace's own in a privileged pod or with `--cgroupns=host` *(#913)*
+- ♻️ Skip a feature binary already installed, and name it when its archive holds no single match *(#915)*
+- ♻️ Serve the fonts and telemetry off as editor defaults, so they hold under `WS_EDITOR_SETTINGS_OVERRIDE` *(ws-server)*
+- 🔧 Move the markdownlint and yamllint defaults to `/etc`, and shellcheck's to `SHELLCHECK_OPTS` *(#941)*
+- 🔧 Point the markdownlint extension at `/etc/markdownlint/config` *(#941)*
+- 🔧 Copy the markdownlint and yamllint templates of `ws-cli template` from `/etc` *(ws-cli)*
+- 🔧 Stop shipping the `~/.gitconfig`, hadolint and cspell stubs; git defaults live in `/etc/gitconfig` *(#941)*
+- 🔧 Drop the editor settings that do nothing in a browser from the user `settings.json`
+- 💄 Theme `eza`, OpenCode and `gh`'s Markdown in Catppuccin Frappé, and sync vim, bat and fzf with upstream
+
+### Dependencies
+
+- ⬆️ Bump VS Code to 1.150 and the editor's Node.js to 26.15.0 *(ws-server)*
+- ⬆️ Bump the editor server's h3 to 2.1.1, jose to 6.3.1 and pnpm to 12.29.0 *(ws-server)*
+- ⬆️ Bump base-image to v0.1.10, s6-overlay to 3.2.3.2, Node.js to 24.24.0 and Go to 1.27.5
+- ⬆️ Bump claude-code to 2.1.347, kubernetes.core to 7.0.0, ansible-core to 2.22.1 and k9s to 0.60.0
+- ⬆️ Bump starship to 1.28.0, ShellCheck to 0.12.0, hadolint to 2.16.1, fzf to 0.76.0 and Taskfile to 3.55.0
+- ⬆️ Bump uv to 0.13.15, pnpm to 12.29.0, pixi to 0.87.0, prek to 0.6.1, helm to 4.3.3 and jq to 1.8.2
+- ⬆️ Bump the bun, cloudflared, doctl, gh, glab, helm-extras, jf, rclone, talos and terraform features
+- ⬆️ Install OpenCode from its renamed `@opencode/cli` package
+- ⬆️ Bump ws-cli to `d7aa4a2`
+
+### Fixed
+
+- 🐛 Warn about the Docker socket's group only when `kloud` is not in it *(#909)*
+- 🐛 Use `file:` in the `WS_SERVER_SSL_CERT` and `WS_SERVER_SSL_KEY` examples *(#909)*
+- 🐛 Stamp a release image's env reference with its version instead of `next` *(#910)*
+- 🐛 Keep a prompt module your starship config hides hidden under `WS_TERMINAL_PROMPT_HIDE_*` *(#916)*
+- 🐛 Restore the prompt when `~/.config` is mounted empty *(#916)*
+- 🐛 Give SSH sessions `LANG`, the tool homes and `ws-cli` on `PATH` *(#916)*
+- 🐛 Trust a CA added after boot in every new shell, and keep the CA variables under `sudo` *(#916)*
+- 🐛 Make every file in `/etc/sudoers.d` mode 0440, so `sudo visudo -c` passes *(#916)*
+- 🐛 Show oh-my-zsh's warning about insecure completion folders again *(#940)*
+- 🐛 Run the image's own ShellCheck in the ShellCheck extension on arm64 too
+- 🐛 Theme IPython 9.18+ without crashing IPython 9 at startup
+- 🐛 Take ownership of a root-owned `/workspace` at startup, so a fresh Kubernetes volume is writable
+- 🐛 Say the port is private again when `ws-cli port share` stops on Ctrl+C *(ws-cli)*
+- 🐛 Leave the editor's own ports out of `ws-cli port list` *(ws-cli)*
+
+### Performance
+
+- ⚡️ Open new terminals faster by auditing and recompiling completions only when needed *(#940)*
+- ⚡️ Install the `dotnet` feature without gathering every Ansible fact *(#917)*
+- ⚡️ Drop vscode-xml's unversioned duplicate jar from the image *(#914)*
+
+### Removed
+
+- 🔥 Stop registering a service worker; browsers still install the workspace as an app *(ws-server)*
+- 🔥 Keep one browser storage per host, not per URL path; serve one workspace per host *(ws-server)*
+
+### Security
+
+- 🔒 Move to base-image v0.1.10 for its openssl fixes
+- 🔒 Patch the k9s and kube-linter CVEs
+- 🔒 Raise the editor server's tar, ws and zod past high-severity advisories *(ws-server)*
+- 🔒 Check the package names passed to `additional-apt` with `--opt packages=` *(#917)*
+- 🔒 Run `ws-cli feature install` on the image's own Ansible, ignoring `ANSIBLE_*` and `PYTHONPATH` *(ws-cli)*
+
 ## [0.6.2] — 2026-12-01
 
 ### Added
 
-- ✨ Harden public ports and move to VS Code 1.148 *(#884)*
-- ✨ Run Docker and Podman nested in the workspace *(#883)*
-- ✨ Add `WS_SERVER_PROXY_ALLOW_PUBLIC` for public ports *(#860)*
-- ✨ Add the `ai` env group for the `ws-cli` MCP server *(#859)*
-- ✨ Add prek beside pre-commit in the image
+- ✨ Make a forwarded port public from the Ports view or with `ws-cli port share` *(#860, #881, ws-cli, ws-server)*
+- ✨ Allow public ports with `WS_SERVER_PROXY_ALLOW_PUBLIC`; a restart makes every port private *(#860)*
+- ✨ End a share with `ws-cli port unshare`, or a minute after its window disconnects *(ws-cli, ws-server)*
+- ✨ List ports, their visibility and public URLs with `ws-cli port list`, and close them with `port clear` *(ws-cli)*
+- ✨ Serve the current folder and make it public in one step with `ws-cli serve current --share` *(ws-cli)*
+- ✨ Serve the workspace's tools to AI agents over MCP with `ws-cli serve mcp` *(#859, ws-cli)*
+- ✨ Let the MCP server act on the workspace with `WS_AI_MCP_ALLOW_WRITE`; it is read-only by default *(#859)*
+- ✨ Narrow the MCP tools to named groups or tools with `WS_AI_MCP_TOOLS` *(#859)*
+- ✨ Run Docker in the workspace, kind clusters included; mount a volume at `/var/lib/docker` *(#883)*
+- ✨ Pass flags to dockerd with `WS_DOCKER_DAEMON_ARGS`, and its `daemon.json` with `WS_DOCKER_DAEMON_CONFIG` *(#883)*
+- ✨ Run rootless Podman as `kloud`, with DNS between containers on a Podman network *(#883)*
+- ✨ Keep Podman's images with a volume at `~/.local/share/containers`; startup hands it to `kloud` *(#884)*
+- ✨ Cap a password session at `WS_AUTH_SESSION_MAX_TTL` *(7 days)* after sign-in, however active *(ws-server)*
+- ✨ Show the signed-in account in the status bar, and sign out from it *(ws-server)*
+- ✨ Add prek beside pre-commit, running on the image's uv
 
 ### Breaking
 
-- 💥 Slim the image with zstd layers and dpkg path excludes *(#882)*
+- 💥 Publish image layers zstd-compressed; pulling needs a runtime and registry mirror that read zstd *(#882)*
+- 💥 Sign in once more after the upgrade, in password mode and for any editor served over HTTPS *(ws-server)*
+- 💥 Refuse a forwarded port's requests to the editor, `/proxy/<port>/` and `/absproxy/<port>/` *(#884, ws-server)*
+- 💥 Drop the `language-pack` APT restriction; naming it in `WS_APT_DISABLE_RESTRICTIONS` now warns
 
 ### Changed
 
-- ♻️ Use testshed 0.0.26 helpers in the tests
+- ♻️ Check dockerd's options first, and leave it down with one error instead of restarting in a loop *(#883)*
+- ♻️ Give Podman's default network `10.87.0.0/16` *(#883)*
+- ♻️ Take `--port` and `--bind` on `ws-cli serve current` and `serve metrics`, not on `ws-cli serve` *(ws-cli)*
+- 💄 Redesign the sign-in page; it no longer blocks pinch zoom *(ws-server)*
 
 ### Dependencies
 
-- ⬆️ Bump `ws-server` and `ws-cli` for public ports *(#881)*
+- ⬆️ Bump VS Code to 1.148 *(#884, ws-server)*
+- ⬆️ Bump base-image to v0.1.8 *(Debian 13.8)*, Node.js to 24.23.0, Go to 1.27.4 and claude-code to 2.1.333
+- ⬆️ Bump ripgrep to 16.0.0, bat to 0.27.0, fzf to 0.75.0, uv to 0.13.10, ruff to 0.17.6 and pixi to 0.85.0
+- ⬆️ Bump docker to 29.10.0, buildx to 0.39.1, compose to 5.8.1, pnpm to 12.25.1 and `op` to 2.43.0
+- ⬆️ Bump the cloudflared, dagger, doctl, gh, glab, helm-extras and image-extras features
+- ⬆️ Bump the jf, rclone, restic, talos and terraform features
+- ⬆️ Bump ws-cli to `a74f896` *(#881, #884)*
 
 ### Fixed
 
-- 🐛 Resolve ws-cli's positional since markers on release
+- 🐛 Keep focus on the terminal `ws-cli editor terminal` opens *(ws-cli, ws-server)*
+- 🐛 Stop waiting on `nvidia-smi` after 5 seconds in `ws-cli info metrics --gpu` *(ws-cli)*
 
 ### Performance
 
-- ⚡️ Copy ws-server right before the extensions install
-- ⚡️ Stamp the manifest last, pin ws-server by digest, move to prek *(#843)*
+- ⚡️ Stop running argon2 on every request in password mode *(ws-server)*
+- ⚡️ Download less on upgrades that change only the editor
 
 ### Removed
 
-- 🔥 Drop asset and manifest asserts ws-server's component tier holds
+- 🔥 Ship no Go module or build cache; the first `go build` downloads its modules *(#882)*
+- 🔥 Leave out podman-testing and GCC's lto-dump, also from later apt installs *(#882)*
+
+### Security
+
+- 🔒 Ask before opening a link to a domain outside `WS_EDITOR_TRUSTED_DOMAINS` *(ws-server)*
+- 🔒 Give an HTTPS editor its own `__Host-` cookie, so a forwarded port cannot sign it in or out *(#884, ws-server)*
+- 🔒 Strip the workspace's auth cookies from traffic to and from forwarded ports *(#884, ws-server)*
+- 🔒 Store a sealed password session, not the hash, and end every session when the password changes *(ws-server)*
+- 🔒 Refuse the editor's WebSocket from another origin *(ws-server)*
+- 🔒 Let only the workspace frame the editor, sign-in and error pages *(#884, ws-server)*
+- 🔒 Answer sign-out only from the workspace's own pages or a URL opened directly *(#884, ws-server)*
+- 🔒 Bump http-proxy-3 to 2.0.2, closing three follow-redirects advisories *(ws-server)*
+- 🔒 Map only IDs from 1001 up into rootless containers under `WS_AUTH_DISABLE_SUDO` *(#883)*
 
 ## [0.6.1] — 2026-11-08
 
 ### Added
 
 - ✨ Download a file or a zipped folder through the browser with `ws-cli editor download` *(ws-cli, ws-server)*
-- ✨ Reveal a file in the Explorer with `ws-cli editor reveal` *(ws-cli, ws-server)*
+- ✨ Reveal a file or folder in the Explorer with `ws-cli editor reveal` *(ws-cli, ws-server)*
 - ✨ Open an editor terminal with `ws-cli editor terminal` *(ws-cli, ws-server)*
 - ✨ Open a file in a centered overlay with `ws-cli editor open --modal` *(ws-cli, ws-server)*
 
 ### Fixed
 
-- 🐛 Keep the user `settings.json` when `WS_EDITOR_SETTINGS_OVERRIDE` holds invalid JSON
-- 🐛 Warn when `WS_EDITOR_SETTINGS_OVERRIDE_FILE` or `WS_EDITOR_SETTINGS_MERGE_FILE` is missing
-- 🐛 Install clippy with the Rust feature, so rust-analyzer's checks run
-- 🐛 Start the cloudflared tunnel after `ws feature install cloudflared` in a running workspace
+- 🐛 Keep the default editor settings when `WS_EDITOR_SETTINGS_OVERRIDE` holds invalid JSON *(#842)*
+- 🐛 Warn when `WS_EDITOR_SETTINGS_OVERRIDE_FILE` or `WS_EDITOR_SETTINGS_MERGE_FILE` is missing *(#842)*
+- 🐛 Install clippy with the Rust feature, so rust-analyzer's checks run *(#842)*
+- 🐛 Start the cloudflared tunnel after `ws-cli feature install cloudflared` in a running workspace *(#842)*
 - 🐛 Fix `ws-cli feature store`, which returned 404 *(ws-cli)*
-- 🐛 Correct seven variable descriptions and the dead docs links in the env reference
+- 🐛 Correct env reference descriptions, such as the inverted `WS_FEATURES_STORE_ALLOW_FALLBACK` *(#842)*
+- 🐛 Print one-line startup log messages, such as the seed's, at column 0 *(ws-cli)*
 
 ### Security
 
-- 🔒 Stop the container when a built-in startup script fails under `WS_STARTUP_FAIL_ON_ERROR`, not run on with sudo
+- 🔒 Stop the container when a built-in startup script fails under `WS_STARTUP_FAIL_ON_ERROR` *(#842)*
 
 ### Dependencies
 

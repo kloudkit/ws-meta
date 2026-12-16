@@ -646,7 +646,7 @@ dependencies:
 
   python-environment-tools:
     cmd: /usr/libexec/python-environment-tools/pet --version
-    currentDigest: d0ceabc73205c26094566b7a1cd24dfc5dbba213
+    currentDigest: 161deda4e8775c836d13554733e6f5e5c775186e
     currentValue: main
     datasource: git-refs
     group: Python
@@ -783,7 +783,7 @@ dependencies:
 
   ws-cli:
     cmd: ws-cli --version
-    currentDigest: a8f6879917c65cce2e7eca14d743d887115e2b89
+    currentDigest: d7aa4a27ba7214ff212e11e52c7a16ffaa004fcb
     currentValue: main
     datasource: git-refs
     home: https://github.com/kloudkit/ws-cli
