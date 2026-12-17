@@ -39,6 +39,12 @@ shared/workspace/env.reference.yaml:
   - repo: ws-helm
     path: charts/workspace/scripts/env.reference.yaml
 
+  - repo: ws-fleet
+    path: e2e/mockws/rootfs/etc/workspace/env.reference.yaml
+
+  - repo: ws-fleet
+    path: portal/tests/fixtures/env.reference.yaml
+
 shared/workspace/extensions.yaml:
   - repo: ws-docs
     path: .vitepress/data/extensions.yaml
