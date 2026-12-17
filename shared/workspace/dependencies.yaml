@@ -30,6 +30,7 @@ dependencies:
     group: Ansible
     home: https://github.com/ansible/ansible
     license: GPL 3
+    tool: true
     version: 2.22.1
 
   ansible-lint:
@@ -188,6 +189,7 @@ dependencies:
     license: Apache 2
     package: docker
     version: 7.2.0
+    with: ansible-core
 
   dos2unix:
     cmd: dos2unix --version
@@ -430,6 +432,7 @@ dependencies:
     license: Apache
     package: kubernetes
     version: 37.0.3
+    with: ansible-core
 
   kubernetes.core:
     datasource: galaxy-collection
@@ -500,15 +503,16 @@ dependencies:
     home: https://github.com/drkjam/netaddr
     license: BSD
     version: 1.3.0
+    with: ansible-core
 
   Node.js:
     cmd: node --version
-    datasource: deb
+    datasource: github-tags
     group: Node.js
     home: https://nodejs.org
     license: MIT
-    package: nodejs
-    version: 24.24.0
+    package: nodejs/node
+    version: 26.15.0
 
   npm:
     cmd: npm --version
@@ -517,7 +521,7 @@ dependencies:
     home: https://github.com/npm/cli
     license: Artistic 2
     package: npm/cli
-    version: 11.21.3
+    version: 12.2.3
 
   oh-my-zsh:
     datasource: github-releases
@@ -535,7 +539,7 @@ dependencies:
     license: Proprietary
     package: 1password-cli
     track: false
-    version: 2.43.0
+    version: 2.44.0
 
   openssh-server:
     datasource: deb
@@ -549,6 +553,7 @@ dependencies:
     home: https://github.com/notypecheck/passlib
     license: BSD
     version: 1.9.6
+    with: ansible-core
 
   passt:
     cmd: pasta --version
@@ -566,12 +571,11 @@ dependencies:
 
   pip:
     cmd: pip --version
-    datasource: deb
+    datasource: pypi
     group: Python
     home: https://pip.pypa.io
     license: MIT
-    package: python3-pip
-    version: 25.1.1
+    version: 26.3
 
   pixi:
     cmd: pixi --version
@@ -637,12 +641,12 @@ dependencies:
 
   Python:
     cmd: python3 --version
-    datasource: deb
+    datasource: github-tags
     group: Python
     home: https://www.python.org
     license: PSF 2
-    package: python3
-    version: 3.13.5
+    package: python/cpython
+    version: 3.14.10
 
   python-environment-tools:
     cmd: /usr/libexec/python-environment-tools/pet --version
@@ -783,7 +787,7 @@ dependencies:
 
   ws-cli:
     cmd: ws-cli --version
-    currentDigest: d7aa4a27ba7214ff212e11e52c7a16ffaa004fcb
+    currentDigest: 9bb37fd0d19a855d86fe62c546adb3da7922cb54
     currentValue: main
     datasource: git-refs
     home: https://github.com/kloudkit/ws-cli

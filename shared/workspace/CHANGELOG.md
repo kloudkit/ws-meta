@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- ✨ Admit an OIDC user by ID token `sub` with a `sub:<value>` entry in `WS_AUTH_OIDC_ALLOWED_EMAILS` *(ws-server)*
+- ✨ Mark the level a portal may set each setting at with `scope:` *(`platform`, `org`, `project`)* in the env reference
+
 ## [0.7.0] — 2026-12-16
 
 ### Added
