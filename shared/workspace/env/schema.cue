@@ -12,9 +12,6 @@ import (
 #Group: {
 	name?:      string
 	reference?: #Page
-	properties: [string]: #Prop
-
-	_sorted: true & list.IsSorted([for k, _ in properties {k}], list.Ascending)
 }
 
 #Prop: {
@@ -69,12 +66,15 @@ import (
 	}
 }
 
-_live: {for _, gv in envs for _, p in gv.properties {(p.env): true}}
+_live: {for _, keys in envs for _, p in keys {(p.env): true}}
 
 _sorted: {
-	groups:  true & list.IsSorted([for g, _ in envs {g}], list.Ascending)
-	aliases: true & list.IsSorted([for a, _ in deprecated {a}], list.Ascending)
+	envGroups: true & list.IsSorted([for g, _ in envs {g}], list.Ascending)
+	keys:      {for g, keys in envs {(g): true & list.IsSorted([for k, _ in keys {k}], list.Ascending)}}
+	meta:      true & list.IsSorted([for g, _ in groups {g}], list.Ascending)
+	aliases:   true & list.IsSorted([for a, _ in deprecated {a}], list.Ascending)
 }
 
-envs: [string]~(G,_): #Group & {properties: [string]~(K,_): env: "WS_\(strings.ToUpper(G))_\(strings.ToUpper(K))"}
+groups: [string]~(G,_): #Group & {_known: G & or([for g, _ in envs {g}])}
+envs: [string]~(G,_): [string]~(K,_): #Prop & {env: "WS_\(strings.ToUpper(G))_\(strings.ToUpper(K))"}
 deprecated: [string]: #Deprecated & {use: null | or([for k, _ in _live {k}])}

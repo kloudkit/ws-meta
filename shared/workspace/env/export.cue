@@ -2,12 +2,14 @@ package env
 
 let E = envs
 let D = deprecated
+let M = groups
 
 out: {
-	envs: {for g, gv in E {
+	envs: {for g, keys in E {
+		let gv = [if M[g] != _|_ {M[g]}, {}][0]
 		(g): {
-			for f, v in gv if f != "properties" {(f): v}
-			properties: {for k, p in gv.properties {
+			for f, v in gv {(f): v}
+			properties: {for k, p in keys {
 				(k): {
 					for f, v in p if f != "anchor" && f != "reference" {(f): [if f == "longDescription" {v + "\n"}, v][0]}
 
@@ -33,7 +35,7 @@ schema: {
 	"$schema": "https://json-schema.org/draft/2020-12/schema"
 	title:     "Kloud Workspace environment variables"
 	type:      "object"
-	properties: {for g, gv in envs for k, p in gv.properties {
+	properties: {for g, keys in envs for k, p in keys {
 		(p.env): {
 			type:        _jsonType[p.type]
 			description: p.description
