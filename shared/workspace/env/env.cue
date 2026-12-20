@@ -198,7 +198,7 @@ envs: auth: mode: {
 		  `WS_AUTH_OIDC_ALLOWED_EMAILS`, and refuses to start without them
 		  or alongside a password.
 
-		Any other value is treated as `password`.
+		Any other value stops the editor from starting.
 		"""
 }
 
@@ -296,10 +296,12 @@ envs: auth: oidc_redirect_url: {
 	example:     "https://ws.example.com/oauth2/callback https://ws.other.dev/oauth2/callback"
 	description: "OIDC callback URLs, one per domain."
 	longDescription: """
-		A list of `https://<host>/oauth2/callback` URLs. Each sign-in uses the
-		entry on its host, else one in the same proxy domain, else a lone entry;
-		unset, the callback is derived from the request host. Only used when
-		`WS_AUTH_MODE=oidc`.
+		A list of `https://<host>/oauth2/callback` URLs; each path must end in
+		`/oauth2/callback`. Each sign-in uses the entry on its host, else one in
+		the same proxy domain, else a lone entry; unset, the callback is derived
+		from the request host. Behind a proxy that strips a path prefix, set it
+		with the prefix (`https://<host>/<prefix>/oauth2/callback`). Only used
+		when `WS_AUTH_MODE=oidc`.
 		"""
 }
 
@@ -576,9 +578,10 @@ envs: editor: file_downloads_disable: {
 	since:       "0.8.0"
 	description: "Disables downloading files from the editor to the browser."
 	longDescription: """
-		Hides the Explorer's `Download…` action and refuses `ws editor download`. It does not
-		stop the editor from serving workspace files to the browser, so it is not a data-loss
-		control.
+		Hides the Explorer's `Download…` action and refuses its command and `ws editor
+		download`. The editor's resource URL then serves only extension and editor files, so
+		workspace and home files answer 403. The terminal still reads any file, so it is not a
+		data-loss control.
 		"""
 }
 
@@ -603,9 +606,9 @@ envs: editor: logout_url: {
 		only when a logout URL is known. It is derived automatically and needs
 		no configuration:
 
-		- `WS_AUTH_MODE=oidc`: `/logout`, which also ends the IdP session
+		- `WS_AUTH_MODE=oidc`: `./logout`, which also ends the IdP session
 		  when the IdP advertises an `end_session_endpoint`.
-		- `WS_AUTH_MODE=password`: `/logout`, but only when a password is
+		- `WS_AUTH_MODE=password`: `./logout`, but only when a password is
 		  actually configured, an auth-less workspace shows no sign-out
 		  action rather than a dead one.
 
