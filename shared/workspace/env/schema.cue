@@ -7,6 +7,8 @@ import (
 
 #Version: =~"^[0-9]+\\.[0-9]+\\.[0-9]+$"
 
+#Name: =~"^[a-z][a-z0-9_]*$"
+
 #Page: =~"^/[\\w./-]+$"
 
 #Group: {
@@ -77,5 +79,6 @@ _sorted: {
 }
 
 groups: [string]~(G,_): #Group & {_known: G & or([for g, _ in envs {g}])}
+envs: close({[#Name]: close({[#Name]: _})})
 envs: [string]~(G,_): [string]~(K,_): #Prop & {env: "WS_\(strings.ToUpper(G))_\(strings.ToUpper(K))"}
 deprecated: [string]: #Deprecated & {use: null | or([for k, _ in _live {k}])}

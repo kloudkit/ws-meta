@@ -40,6 +40,7 @@ schema: {
 			type:        _jsonType[p.type]
 			description: p.description
 			if p.default != null {default: p.default}
+			if p.type == "list" {"x-delimiter": p.delimiter}
 			if p.pattern != _|_ if p.type != "list" {pattern: "^(?:\(p.pattern))$"}
 		}
 	}}

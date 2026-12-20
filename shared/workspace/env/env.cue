@@ -23,21 +23,8 @@ envs: ai: mcp_tools: {
 	example:     "info show_env editor"
 	description: "Space-separated list of MCP tools to serve."
 	longDescription: """
-		Accepts a **space-delimited** list of tool groups and tool names
-		*(`show_env`)*.
-
-		**Available groups:**
-
-		| Group      | Description                                  |
-		| ---------- | -------------------------------------------- |
-		| `editor`   | Editor diagnostics, open tabs and selection  |
-		| `feature`  | Available features and the feature store     |
-		| `info`     | Version, uptime, metrics and extensions      |
-		| `logs`     | Workspace logs                               |
-		| `port`     | Listening ports and which are public         |
-		| `seed`     | Seed destinations                            |
-		| `show`     | Settings, IP addresses and locations         |
-		| `template` | Configuration templates                      |
+		Accepts a list of tool groups and tool names *(`show_env`)*; the
+		[tool list](/ai/mcp#tools) names them.
 
 		When unset or `*`, all tools are served. An entry that names no
 		group or tool is ignored, and the tools that act on the workspace
@@ -55,11 +42,9 @@ envs: apt: additional_gpg_keys: {
 	example:     "name1:keys.example.com/key1.asc name2:keys.example.com/key2.gpg"
 	description: "List of trusted GPG pairs."
 	longDescription: """
-		Accepts a **space-delimited** list of `name:url` pairs installed to
-		`/etc/apt/keyrings`.
+		Accepts a list of `name:url` pairs installed to `/etc/apt/keyrings`.
 
 		The key file is downloaded and saved as `/etc/apt/keyrings/<name>.gpg`.
-		If you list more than one URL, separate them with **spaces**.
 		"""
 }
 
@@ -71,14 +56,12 @@ envs: apt: additional_insecure_gpg_keys: {
 	example:     "name1:http://keys.example.com/key1.asc name2:https://untrusted.com/key2.gpg"
 	description: "List of trusted GPG pairs *(HTTP or insecure HTTPS)*."
 	longDescription: """
-		Accepts a **space-delimited** list of `name:url` pairs installed to
-		`/etc/apt/keyrings`.
+		Accepts a list of `name:url` pairs installed to `/etc/apt/keyrings`.
 
 		Supports both HTTP and HTTPS URLs. For HTTPS URLs, certificate
 		validation is bypassed using insecure connections.
 
 		The key file is downloaded and saved as `/etc/apt/keyrings/<name>.gpg`.
-		If you list more than one URL, separate them with **spaces**.
 
 		**Use only in fully trusted network environments.**
 		"""
@@ -90,9 +73,6 @@ envs: apt: additional_packages: {
 	since:       "0.0.1"
 	example:     "cmake nano"
 	description: "Additional APT packages installed during startup."
-	longDescription: """
-		Accepts a **space-delimited** package list.
-		"""
 }
 
 envs: apt: additional_repos: {
@@ -105,7 +85,7 @@ envs: apt: additional_repos: {
 	example:     "deb http://one.test trixie main; deb http://two.test trixie main"
 	description: "Appends additional repository lines to `/etc/apt/sources.list`."
 	longDescription: """
-		Accepts a **semicolon-delimited** list of full `deb` entries.
+		Accepts a list of full `deb` entries.
 
 		Each entry is copied as is, you're responsible for correct suite
 		*(`trixie`)* and component names *(`main`, `contrib`, ...)*.
@@ -123,7 +103,7 @@ envs: apt: disabled_repos: {
 		This is useful when you rely exclusively on a private mirror.
 
 		Accepts either:
-		- A **space-delimited** list of repository names *(`debian`, `additional`)*.
+		- A list of repository names *(`debian`, `additional`)*.
 		- A boolean `true` or `*` value to disable all repositories.
 		"""
 }
@@ -142,7 +122,7 @@ envs: apt: disabled_restrictions: {
 		`cni`, `obsolete`)*.
 
 		Accepts either:
-		- A **space-delimited** list of restriction names.
+		- A list of restriction names.
 		- A boolean `true` or `*` value to disable all restrictions.
 		"""
 }
@@ -230,13 +210,12 @@ envs: auth: oidc_allowed_emails: {
 	example:     "alice@corp.com *@team.corp.com"
 	description: "Emails and `sub:` IDs allowed to sign in with OIDC."
 	longDescription: """
-		A **space-delimited** list of addresses, `*@domain` and `sub:<value>`
-		entries, mixed freely. Addresses and `*@domain` entries match the
-		IdP's `email` claim case-insensitively; a `sub:<value>` entry admits
-		the user whose ID token `sub` claim equals `<value>` exactly
-		*(case-sensitive)*. A list of only `sub:` entries needs no `email`
-		claim. Required when `WS_AUTH_MODE=oidc`; any other entry refuses
-		start.
+		A list of addresses, `*@domain` and `sub:<value>` entries, mixed freely.
+		Addresses and `*@domain` entries match the IdP's `email` claim
+		case-insensitively; a `sub:<value>` entry admits the user whose ID token
+		`sub` claim equals `<value>` exactly *(case-sensitive)*. A list of only
+		`sub:` entries needs no `email` claim. Required when
+		`WS_AUTH_MODE=oidc`; any other entry refuses start.
 		"""
 }
 
@@ -317,10 +296,10 @@ envs: auth: oidc_redirect_url: {
 	example:     "https://ws.example.com/oauth2/callback https://ws.other.dev/oauth2/callback"
 	description: "OIDC callback URLs, one per domain."
 	longDescription: """
-		A **space-delimited** list of `https://<host>/oauth2/callback` URLs.
-		Each sign-in uses the entry on its host, else one in the same proxy
-		domain, else a lone entry; unset, the callback is derived from the
-		request host. Only used when `WS_AUTH_MODE=oidc`.
+		A list of `https://<host>/oauth2/callback` URLs. Each sign-in uses the
+		entry on its host, else one in the same proxy domain, else a lone entry;
+		unset, the callback is derived from the request host. Only used when
+		`WS_AUTH_MODE=oidc`.
 		"""
 }
 
@@ -333,8 +312,8 @@ envs: auth: oidc_scopes: {
 	example:     "openid email profile"
 	description: "OAuth scopes requested at login."
 	longDescription: """
-		A **space-delimited** scope list requested from the IdP; `openid` is
-		added when missing. Only used when `WS_AUTH_MODE=oidc`.
+		A scope list requested from the IdP; `openid` is added when missing.
+		Only used when `WS_AUTH_MODE=oidc`.
 		"""
 }
 
@@ -412,9 +391,8 @@ envs: ca: additional_cert_endpoints: {
 	example:     "https://corp.com/ca.pem https://alt.com/root.crt"
 	description: "URLs of additional CA certificates to trust *(HTTPS only)*."
 	longDescription: """
-		Accepts a **space-delimited** URL list pointing to a PEM-encoded
-		certificate. Only HTTPS URLs are supported for secure certificate
-		retrieval.
+		Accepts a URL list pointing to a PEM-encoded certificate. Only HTTPS
+		URLs are supported for secure certificate retrieval.
 		"""
 }
 
@@ -426,9 +404,9 @@ envs: ca: additional_insecure_cert_endpoints: {
 	example:     "http://corp.com/ca.pem https://untrusted.com/root.crt"
 	description: "URLs of additional CA certificates to trust *(HTTP or insecure HTTPS)*."
 	longDescription: """
-		Accepts a **space-delimited** URL list pointing to a PEM-encoded
-		certificate. Supports both HTTP and HTTPS URLs. For HTTPS URLs,
-		certificate validation is bypassed using insecure connections.
+		Accepts a URL list pointing to a PEM-encoded certificate. Supports both
+		HTTP and HTTPS URLs. For HTTPS URLs, certificate validation is bypassed
+		using insecure connections.
 
 		**Use only in fully trusted network environments.**
 		"""
@@ -581,9 +559,6 @@ envs: editor: additional_extensions: {
 	since:       "0.8.0"
 	example:     "dbaeumer.vscode-eslint esbenp.prettier-vscode"
 	description: "Installs these Marketplace extension IDs at startup."
-	longDescription: """
-		Accepts a **space-delimited** list of extensions.
-		"""
 }
 
 envs: editor: comments_disable_font: {
@@ -695,7 +670,7 @@ envs: editor: trusted_domains: {
 		it opens directly in the browser without prompting for user
 		confirmation.
 
-		Accepts a **space-delimited** list of domain URL patterns.
+		Accepts a list of domain URL patterns.
 
 		The editor ships with `https://open-vsx.org` trusted by default
 		*(via `product.json`)*; entries from this variable are added on top.
@@ -710,9 +685,6 @@ envs: features: additional: {
 	since:       "0.8.0"
 	example:     "dotnet jupyter"
 	description: "Installs additional features when a new container starts."
-	longDescription: """
-		Accepts a **space-delimited** list of features.
-		"""
 }
 
 envs: features: dir: {
@@ -914,8 +886,7 @@ envs: metrics: collectors: {
 	example:     "workspace container.cpu gpu"
 	description: "Space-separated list of metric collectors to enable."
 	longDescription: """
-		Accepts a **space-delimited** list of collectors with dot-notation
-		for granularity.
+		Accepts a list of collectors with dot-notation for granularity.
 
 		**Available collectors:**
 
@@ -981,9 +952,8 @@ envs: nodejs: additional_versions: {
 	example:     "22 24"
 	description: "Additional Node.js major versions installed during startup."
 	longDescription: """
-		Accepts a **space-delimited** list of major versions. Each one runs
-		as `node<major>` *(`node22`)* for every user, and `node` stays the
-		baked default.
+		Accepts a list of major versions. Each one runs as `node<major>`
+		*(`node22`)* for every user, and `node` stays the baked default.
 		"""
 }
 
@@ -996,9 +966,9 @@ envs: npm: additional_packages: {
 	example:     "prettier@3.2.5 @angular/cli"
 	description: "Additional global npm packages installed during startup."
 	longDescription: """
-		Accepts a **space-delimited** package list. Each entry is a full npm
-		spec, so `@version` pins *(`prettier@3.2.5`)* and scoped packages
-		*(`@angular/cli`)* are supported.
+		Accepts a package list. Each entry is a full npm spec, so `@version`
+		pins *(`prettier@3.2.5`)* and scoped packages *(`@angular/cli`)* are
+		supported.
 		"""
 }
 
@@ -1023,10 +993,9 @@ envs: pip: additional_packages: {
 	example:     "httpx==0.27.0 rich"
 	description: "Additional global Python packages installed during startup."
 	longDescription: """
-		Accepts a **space-delimited** package list. Each entry is a full pip
-		spec, so `==` pins *(`httpx==0.27.0`)* and extras *(`rich[jupyter]`)*
-		are supported. For installable CLI tools prefer
-		`WS_UV_ADDITIONAL_TOOLS`.
+		Accepts a package list. Each entry is a full pip spec, so `==` pins
+		*(`httpx==0.27.0`)* and extras *(`rich[jupyter]`)* are supported. For
+		installable CLI tools prefer `WS_UV_ADDITIONAL_TOOLS`.
 		"""
 }
 
@@ -1039,9 +1008,8 @@ envs: python: additional_versions: {
 	example:     "3.12 3.13"
 	description: "Additional Python versions installed during startup."
 	longDescription: """
-		Accepts a **space-delimited** list of minor versions. Each one runs
-		as `python3.<minor>` *(`python3.12`)* for every user, and `python3`
-		stays the baked default.
+		Accepts a list of minor versions. Each one runs as `python3.<minor>`
+		*(`python3.12`)* for every user, and `python3` stays the baked default.
 		"""
 }
 
@@ -1145,7 +1113,7 @@ envs: server: proxy_domain: {
 	since:           "0.0.20"
 	example:         "ws.dev *.local.ws.dev"
 	description:     "Domain suffix used to expose server's forwarded ports."
-	longDescription: "Accepts either a single domain suffix or multiple **space-delimited** suffixes. Each suffix is exposed as `{{port}}.<suffix>`; the `{{port}}.` prefix is added automatically unless the suffix already contains a `{{port}}` placeholder *(e.g. `{{port}}-project.ws.dev`)*. A leading `*.` is ignored, so `*.ws.dev` is the same as `ws.dev`. > Multiple domain support was added in `v0.0.22`."
+	longDescription: "Accepts either a single domain suffix or multiple suffixes. Each suffix is exposed as `{{port}}.<suffix>`; the `{{port}}.` prefix is added automatically unless the suffix already contains a `{{port}}` placeholder *(e.g. `{{port}}-project.ws.dev`)*. A leading `*.` is ignored, so `*.ws.dev` is the same as `ws.dev`. > Multiple domain support was added in `v0.0.22`."
 }
 
 envs: server: root: {
@@ -1168,7 +1136,7 @@ envs: server: root_mounts: {
 	since:           "0.7.0"
 	example:         "/data models=/mnt/models"
 	description:     "Extra mounts linked into the `.mounts` folder of the workspace root."
-	longDescription: "Accepts a **space-delimited** list of `/path` or `name=/path` items. Each item becomes a link at `.mounts/<name>`, named after the path's last segment unless a name is given. The folder is named by `WS_SERVER_ROOT_MOUNTS_NAME`."
+	longDescription: "Accepts a list of `/path` or `name=/path` items. Each item becomes a link at `.mounts/<name>`, named after the path's last segment unless a name is given. The folder is named by `WS_SERVER_ROOT_MOUNTS_NAME`."
 }
 
 envs: server: root_mounts_name: {
@@ -1313,10 +1281,9 @@ envs: uv: additional_tools: {
 	example:     "ruff poetry==1.8.0"
 	description: "Additional global Python CLI tools installed during startup."
 	longDescription: """
-		Accepts a **space-delimited** package list. Each entry is a full uv
-		spec, so `==` pins *(`poetry==1.8.0`)* are supported. Installs global
-		CLI tools only, for importable libraries use
-		`WS_PIP_ADDITIONAL_PACKAGES`.
+		Accepts a package list. Each entry is a full uv spec, so `==` pins
+		*(`poetry==1.8.0`)* are supported. Installs global CLI tools only, for
+		importable libraries use `WS_PIP_ADDITIONAL_PACKAGES`.
 		"""
 }
 
@@ -1330,8 +1297,8 @@ envs: zsh: additional_plugins: {
 	example:     "php"
 	description: "Loads additional `oh-my-zsh` plugins."
 	longDescription: """
-		Accepts a **space-delimited** list of plugin names appended to the
-		built-in `oh-my-zsh` plugin set.
+		Accepts a list of plugin names appended to the built-in `oh-my-zsh`
+		plugin set.
 		"""
 }
 
@@ -1403,8 +1370,7 @@ envs: zsh: plugins: {
 	example:     "kubectl npm python pip"
 	description: "Enables built-in `oh-my-zsh` plugins."
 	longDescription: """
-		Accepts a **space-delimited** list of plugin names. Replaces the
-		default plugin set; use `WS_ZSH_ADDITIONAL_PLUGINS` to extend it
-		instead.
+		Accepts a list of plugin names. Replaces the default plugin set; use
+		`WS_ZSH_ADDITIONAL_PLUGINS` to extend it instead.
 		"""
 }
