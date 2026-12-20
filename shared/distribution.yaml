@@ -32,6 +32,14 @@ shared/workspace/dependencies.yaml:
   - repo: ws-docs
     path: .vitepress/data/dependencies.yaml
 
+shared/workspace/env.json:
+  - repo: ws-docs
+    path: .vitepress/data/env.json
+
+shared/workspace/env.schema.json:
+  - repo: ws-helm
+    path: charts/workspace/scripts/env.schema.json
+
 shared/workspace/env.reference.yaml:
   - repo: ws-docs
     path: .vitepress/data/env.reference.yaml
