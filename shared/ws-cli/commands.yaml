@@ -65,7 +65,7 @@ commands:
         - name: ws-cli editor download
           since: 0.6.1
           synopsis: Download a file to your computer
-          description: Ask the running editor window to download a file of any size to your computer through the browser. The editor asks first, naming the file with its full path and size; once you click Download it returns at once and the transfer shows in the browser's download bar. A folder is zipped first, as <folder>.zip (or --name) in its own temp folder, and the zip is downloaded; --zip zips without asking, a terminal is asked, and without either the folder is refused. The zip is deleted at once when the download does not start, and soon after it does, once the editor has opened it. Fails when file downloads are disabled (WS_EDITOR_DISABLE_FILE_DOWNLOADS), when the path is neither a regular file nor a folder, or when the prompt is cancelled or times out. Blocked over SSH.
+          description: Ask the running editor window to download a file of any size to your computer through the browser. The editor asks first, naming the file with its full path and size; once you click Download it returns at once and the transfer shows in the browser's download bar. A folder is zipped first, as <folder>.zip (or --name) in its own temp folder, and the zip is downloaded; --zip zips without asking, a terminal is asked, and without either the folder is refused. The zip is deleted at once when the download does not start, and soon after it does, once the editor has opened it. Fails when file downloads are disabled (WS_EDITOR_FILE_DOWNLOADS_DISABLE), when the path is neither a regular file nor a folder, or when the prompt is cancelled or times out. Blocked over SSH.
           usage: ws-cli editor download <path> [flags]
           options:
             - name: name
@@ -475,7 +475,7 @@ commands:
             - name: ws-cli secrets generate login
               since: 0.2.0
               synopsis: Generate a workspace password hash for authentication
-              description: Prompt for a password and print its hash for the workspace server login (WS_AUTH_PASSWORD_HASHED). Store the hash, never the password.
+              description: Prompt for a password and print its hash for the workspace server login (WS_AUTH_PASSWORD). Store the hash, never the password.
               usage: ws-cli secrets generate login
             - name: ws-cli secrets generate master
               since: 0.2.0
@@ -653,7 +653,7 @@ commands:
         - name: ws-cli show path
           since: 0.2.0
           synopsis: Display various paths
-          description: 'Print well-known workspace paths: the home root or the VS Code settings file.'
+          description: 'Print well-known workspace paths: the home root, a daemon''s log file or the VS Code settings file.'
           commands:
             - name: ws-cli show path home
               since: 0.2.0
@@ -662,6 +662,14 @@ commands:
               usage: ws-cli show path home
               mcp:
                 name: show_path_home
+                access: read
+            - name: ws-cli show path log
+              since: 0.8.0
+              synopsis: Display the path of a workspace log file
+              description: 'Print the path of a workspace daemon''s log file under the logging directory: main, metrics, docker or cloudflared.'
+              usage: ws-cli show path log <NAME>
+              mcp:
+                name: show_path_log
                 access: read
             - name: ws-cli show path vscode-settings
               since: 0.2.0
