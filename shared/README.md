@@ -39,12 +39,13 @@ Maps `shared/` paths to downstream repo destinations:
 
 ```yaml
 ---
-shared/workspace/env.reference.yaml:
+shared/workspace/env.json:
   - repo: ws-docs
-    path: .vitepress/data/env.reference.yaml
+    path: .vitepress/data/env.json
 
+shared/workspace/env.schema.json:
   - repo: ws-helm
-    path: charts/workspace/scripts/env.reference.yaml
+    path: charts/workspace/scripts/env.schema.json
 ```
 
 Set `pr: false` on a target to direct-push to main instead of opening a PR *(default: `true`)*.
