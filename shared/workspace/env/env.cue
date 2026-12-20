@@ -19,12 +19,11 @@ envs: ai: mcp_tools: {
 	anchor:      "narrow-the-tool-list"
 	type:        "list"
 	default:     "*"
-	delimiter:   ","
 	since:       "0.6.2"
-	example:     "info,show_env,editor"
-	description: "Comma-separated list of MCP tools to serve."
+	example:     "info show_env editor"
+	description: "Space-separated list of MCP tools to serve."
 	longDescription: """
-		Accepts a **comma-delimited** list of tool groups and tool names
+		Accepts a **space-delimited** list of tool groups and tool names
 		*(`show_env`)*.
 
 		**Available groups:**
@@ -113,13 +112,13 @@ envs: apt: additional_repos: {
 		"""
 }
 
-envs: apt: disable_repos: {
+envs: apt: disabled_repos: {
 	anchor:      "disable-repositories"
 	type:        "list"
 	example:     "debian additional"
 	description: "Disables specified APT repositories or all repositories."
 	scope:       "org"
-	since:       "0.0.22"
+	since:       "0.8.0"
 	longDescription: """
 		This is useful when you rely exclusively on a private mirror.
 
@@ -129,11 +128,11 @@ envs: apt: disable_repos: {
 		"""
 }
 
-envs: apt: disable_restrictions: {
+envs: apt: disabled_restrictions: {
 	anchor:      "restricted-packages"
 	type:        "list"
 	scope:       "org"
-	since:       "0.3.0"
+	since:       "0.8.0"
 	example:     "x11 mail"
 	description: "Disables specified APT install restrictions or all restrictions."
 	longDescription: """
@@ -148,15 +147,15 @@ envs: apt: disable_restrictions: {
 		"""
 }
 
-envs: apt: override_restrictions: {
+envs: apt: restrictions_override: {
 	anchor:      "override-for-a-single-install"
 	type:        "boolean"
 	scope:       "org"
-	since:       "0.3.0"
+	since:       "0.8.0"
 	example:     "true"
 	description: "Temporarily lifts all APT install restrictions for `additional_packages`."
 	longDescription: """
-		Distinct from `disable_restrictions`, which **permanently** lifts
+		Distinct from `disabled_restrictions`, which **permanently** lifts
 		restrictions at startup. This flag applies **only** to the
 		`additional_packages` install step: every active
 		`/etc/apt/preferences.d/99-deny-*` pin is renamed to `.disabled`
@@ -177,19 +176,12 @@ envs: apt: update_cache: {
 
 groups: auth: {reference: "/editor/authentication"}
 
-envs: auth: disable_sudo: {
-	reference:   null
-	type:        "boolean"
-	scope:       "project"
-	since:       "0.0.2"
-	description: "Disables password-less `sudo`."
-}
-
 envs: auth: github_token: {
 	reference:   "/tools/github-cli"
 	anchor:      "sign-in-with-a-token"
 	type:        "string"
 	secret:      true
+	fromFile:    true
 	since:       "0.3.0"
 	example:     "ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 	description: "GitHub personal access token for the workspace and `gh`."
@@ -219,7 +211,7 @@ envs: auth: mode: {
 	description: "Web authentication mode, either `password` or `oidc`."
 	longDescription: """
 		- `password` *(default)*: the editor's built-in password login via
-		  `WS_AUTH_PASSWORD` / `WS_AUTH_PASSWORD_HASHED`.
+		  `WS_AUTH_PASSWORD`.
 		- `oidc`: the editor signs users in with OpenID Connect on
 		  `WS_SERVER_PORT`. Requires `WS_AUTH_OIDC_ISSUER`,
 		  `WS_AUTH_OIDC_CLIENT_ID`, `WS_AUTH_OIDC_CLIENT_SECRET` and
@@ -261,6 +253,7 @@ envs: auth: oidc_client_secret: {
 	anchor:      "oidc-authentication"
 	type:        "string"
 	secret:      true
+	fromFile:    true
 	scope:       "platform"
 	since:       "0.4.0"
 	description: "OIDC client secret. Required when `WS_AUTH_MODE=oidc`."
@@ -282,6 +275,7 @@ envs: auth: oidc_cookie_secret: {
 	anchor:      "sessions"
 	type:        "string"
 	secret:      true
+	fromFile:    true
 	scope:       "platform"
 	since:       "0.4.0"
 	description: "Secret that seals the OIDC session cookie."
@@ -348,13 +342,16 @@ envs: auth: password: {
 	anchor:      "password-authentication"
 	type:        "string"
 	secret:      true
+	fromFile:    true
 	scope:       "platform"
 	since:       "0.0.20"
 	example:     "super_duper_secret"
-	description: "Plaintext password for web login."
+	description: "Password for web login, plaintext or an Argon2 hash."
 	longDescription: """
-		Use only in ephemeral or local environments, never in shared or
-		production deployments.
+		A value starting with `$argon2` is used as the Argon2 hash; any
+		other value is the plaintext password. Use a plaintext password only
+		in ephemeral or local environments, never in shared or production
+		deployments.
 
 		**Resolution chain:**
 
@@ -362,30 +359,6 @@ envs: auth: password: {
 		2. `file:` env value: `WS_AUTH_PASSWORD=file:/path/to/password`.
 		3. Convention default: file mounted at
 		   `/run/secrets/workspace/auth/password`.
-		4. Schema default *(unset)*.
-
-		`WS_AUTH_PASSWORD_HASHED` takes precedence over this when both
-		resolve to a non-empty value.
-		"""
-}
-
-envs: auth: password_hashed: {
-	anchor:      "password-authentication"
-	type:        "string"
-	secret:      true
-	scope:       "platform"
-	since:       "0.0.20"
-	example:     "$argon2i$v=19$m=4096,t=3,p=1$...$..."
-	description: "Argon2 hash used for web login."
-	longDescription: """
-		Takes precedence over plaintext password when both are set.
-
-		**Resolution chain:**
-
-		1. Env literal: `WS_AUTH_PASSWORD_HASHED=<argon2-hash>`.
-		2. `file:` env value: `WS_AUTH_PASSWORD_HASHED=file:/path/to/hash`.
-		3. Convention default: file mounted at
-		   `/run/secrets/workspace/auth/password_hashed`.
 		4. Schema default *(unset)*.
 		"""
 }
@@ -421,6 +394,14 @@ envs: auth: session_ttl: {
 		"""
 }
 
+envs: auth: sudo_disable: {
+	reference:   null
+	type:        "boolean"
+	scope:       "project"
+	since:       "0.8.0"
+	description: "Disables password-less `sudo`."
+}
+
 groups: ca: {name: "Enterprise CA", reference: "/settings/tls"}
 
 envs: ca: additional_cert_endpoints: {
@@ -437,11 +418,11 @@ envs: ca: additional_cert_endpoints: {
 		"""
 }
 
-envs: ca: additional_cert_insecure_endpoints: {
+envs: ca: additional_insecure_cert_endpoints: {
 	anchor:      "download-from-an-insecure-endpoint"
 	type:        "list"
 	scope:       "org"
-	since:       "0.0.22"
+	since:       "0.8.0"
 	example:     "http://corp.com/ca.pem https://untrusted.com/root.crt"
 	description: "URLs of additional CA certificates to trust *(HTTP or insecure HTTPS)*."
 	longDescription: """
@@ -511,6 +492,7 @@ envs: cloudflared: tunnel_token: {
 	anchor:      "running-a-tunnel"
 	type:        "string"
 	secret:      true
+	fromFile:    true
 	scope:       "org"
 	since:       "0.4.0"
 	description: "Cloudflare tunnel connector token."
@@ -564,10 +546,10 @@ envs: docker: daemon_config: {
 		"""
 }
 
-envs: docker: enable_client: {
+envs: docker: enable: {
 	anchor:      "enable-docker"
 	type:        "boolean"
-	since:       "0.0.20"
+	since:       "0.8.0"
 	description: "Enables Docker inside the container."
 }
 
@@ -592,11 +574,11 @@ envs: docker: memory_headroom: {
 
 groups: editor: {reference: "/editor/settings"}
 
-envs: editor: additional_vs_extensions: {
+envs: editor: additional_extensions: {
 	reference:   "/editor/extensions"
 	anchor:      "install-at-boot"
 	type:        "list"
-	since:       "0.0.20"
+	since:       "0.8.0"
 	example:     "dbaeumer.vscode-eslint esbenp.prettier-vscode"
 	description: "Installs these Marketplace extension IDs at startup."
 	longDescription: """
@@ -612,11 +594,11 @@ envs: editor: comments_disable_font: {
 	description: "Disables the custom font used for code comments."
 }
 
-envs: editor: disable_file_downloads: {
+envs: editor: file_downloads_disable: {
 	anchor:      "file-transfers"
 	type:        "boolean"
 	scope:       "project"
-	since:       "0.5.0"
+	since:       "0.8.0"
 	description: "Disables downloading files from the editor to the browser."
 	longDescription: """
 		Hides the Explorer's `Download…` action and refuses `ws editor download`. It does not
@@ -625,11 +607,11 @@ envs: editor: disable_file_downloads: {
 		"""
 }
 
-envs: editor: disable_file_uploads: {
+envs: editor: file_uploads_disable: {
 	anchor:      "file-transfers"
 	type:        "boolean"
 	scope:       "project"
-	since:       "0.5.0"
+	since:       "0.8.0"
 	description: "Disables uploading files from the browser into the editor."
 }
 
@@ -673,67 +655,47 @@ envs: editor: scrollbar_size: {
 envs: editor: settings_merge: {
 	anchor:      "available-variables"
 	type:        "string"
+	fromFile:    true
 	since:       "0.1.2"
 	description: "JSON object to deep merge into VSCode `settings.json`."
 	longDescription: """
 		Values are merged recursively, existing settings not specified are preserved.
 
-		For large configs, use `WS_EDITOR_SETTINGS_MERGE_FILE`.
+		For large configs, set `WS_EDITOR_SETTINGS_MERGE=file:/path/to/settings.json`.
 		"""
 	example: #"{"editor.fontSize": 16, "[python]": {"editor.tabSize": 4}}"#
-}
-
-envs: editor: settings_merge_file: {
-	anchor:      "available-variables"
-	type:        "path"
-	since:       "0.1.2"
-	description: "Path to a JSON file to deep merge into VSCode `settings.json`."
-	longDescription: """
-		Alternative to `WS_EDITOR_SETTINGS_MERGE` for larger configurations.
-		"""
-	example: "/workspace/.settings-override.json"
 }
 
 envs: editor: settings_override: {
 	anchor:      "available-variables"
 	type:        "string"
+	fromFile:    true
 	since:       "0.1.2"
 	description: "JSON object to completely replace VSCode settings.json."
 	longDescription: """
 		**WARNING:** Removes all of Kloud Workspace's default user settings,
 		including the theme and fonts.
 
-		Use `WS_EDITOR_SETTINGS_MERGE` for partial updates.
+		Use `WS_EDITOR_SETTINGS_MERGE` for partial updates. For large
+		configs, set `WS_EDITOR_SETTINGS_OVERRIDE=file:/path/to/settings.json`.
 		"""
 	example: #"{"editor.fontSize": 16}"#
-}
-
-envs: editor: settings_override_file: {
-	anchor:      "available-variables"
-	type:        "path"
-	since:       "0.1.2"
-	description: "Path to a JSON file to completely replace VSCode `settings.json`."
-	longDescription: """
-		Alternative to `WS_EDITOR_SETTINGS_OVERRIDE` for larger configurations.
-		"""
-	example: "/workspace/.settings.json"
 }
 
 envs: editor: trusted_domains: {
 	anchor:      "trusted-link-domains"
 	type:        "list"
-	delimiter:   ","
 	pattern:     "[a-zA-Z0-9.:/_~?#=&%+-]+"
 	scope:       "project"
 	since:       "0.2.0"
-	example:     "https://github.com,https://stackoverflow.com"
-	description: "Comma-separated list of trusted domains that bypass link confirmation prompts."
+	example:     "https://github.com https://stackoverflow.com"
+	description: "Space-separated list of trusted domains that bypass link confirmation prompts."
 	longDescription: """
 		When a link matching one of these domains is clicked in the editor,
 		it opens directly in the browser without prompting for user
 		confirmation.
 
-		Accepts a **comma-delimited** list of domain URL patterns.
+		Accepts a **space-delimited** list of domain URL patterns.
 
 		The editor ships with `https://open-vsx.org` trusted by default
 		*(via `product.json`)*; entries from this variable are added on top.
@@ -742,10 +704,10 @@ envs: editor: trusted_domains: {
 
 groups: features: {reference: "/tools/features"}
 
-envs: features: additional_features: {
+envs: features: additional: {
 	anchor:      "install-at-boot"
 	type:        "list"
-	since:       "0.0.20"
+	since:       "0.8.0"
 	example:     "dotnet jupyter"
 	description: "Installs additional features when a new container starts."
 	longDescription: """
@@ -777,7 +739,7 @@ envs: features: store_allow_fallback: {
 		When the ws-feature-store serves a package strictly older than what
 		the workspace already has installed, or cannot satisfy the install,
 		opt into temporarily re-enabling `debian.sources` for this install.
-		Only effective when `WS_APT_DISABLE_REPOS` covers `debian`. In
+		Only effective when `WS_APT_DISABLED_REPOS` covers `debian`. In
 		air-gapped deployments *(no path to `deb.debian.org`)* this knob has
 		no effect, the install proceeds via the per-install Pin fragment
 		regardless.
@@ -849,11 +811,16 @@ envs: helm: preload_cache: {
 	description: "Runs `helm repo update` when a new container starts."
 }
 
-envs: logging: cloudflared_file: {
-	type:        "string"
-	default:     "cloudflared.log"
-	description: "Log file for the Cloudflared tunnel."
-	since:       "0.4.0"
+envs: logging: console_output_disable: {
+	type:        "boolean"
+	description: "Disable console logging."
+	longDescription: """
+		When `true`, console logging will not be redirected to
+		`stdout/stderr`, however, logs will still be stored on disk at
+		`ws-cli show path log main`.
+		"""
+	scope: "org"
+	since: "0.8.0"
 }
 
 envs: logging: dir: {
@@ -861,39 +828,6 @@ envs: logging: dir: {
 	default:     "/var/log/workspace"
 	description: "Base directory for all workspace logs."
 	since:       "0.0.21"
-}
-
-envs: logging: disable_console_output: {
-	type:        "boolean"
-	description: "Disable console logging."
-	longDescription: """
-		When `true`, console logging will not be redirected to
-		`stdout/stderr`, however, logs will still be stored on disk at
-		`"${WS_LOGGING_DIR}/${WS_LOGGING_MAIN_FILE}"`.
-		"""
-	scope: "org"
-	since: "0.0.22"
-}
-
-envs: logging: docker_file: {
-	type:        "string"
-	default:     "dockerd.log"
-	description: "Log file for the in-container Docker daemon."
-	since:       "0.3.0"
-}
-
-envs: logging: main_file: {
-	type:        "string"
-	default:     "workspace.log"
-	description: "Combined log file for `stdout` and `stderr`."
-	since:       "0.0.21"
-}
-
-envs: logging: metrics_file: {
-	type:        "string"
-	default:     "metrics.log"
-	description: "Log file for the metrics exporter."
-	since:       "0.3.0"
 }
 
 groups: marketplace: {reference: "/editor/extensions"}
@@ -975,13 +909,12 @@ envs: metrics: collectors: {
 	anchor:      "configuration"
 	type:        "list"
 	default:     "*"
-	delimiter:   ","
 	scope:       "platform"
 	since:       "0.1.2"
-	example:     "workspace,container.cpu,gpu"
-	description: "Comma-separated list of metric collectors to enable."
+	example:     "workspace container.cpu gpu"
+	description: "Space-separated list of metric collectors to enable."
 	longDescription: """
-		Accepts a **comma-delimited** list of collectors with dot-notation
+		Accepts a **space-delimited** list of collectors with dot-notation
 		for granularity.
 
 		**Available collectors:**
@@ -1118,6 +1051,7 @@ envs: secrets: master_key: {
 	anchor:      "master-key-lookup"
 	type:        "string"
 	secret:      true
+	fromFile:    true
 	example:     "dGhpcyBpcyBhIHNlY3JldCBrZXkgZXhhbXBsZQ=="
 	scope:       "platform"
 	since:       "0.1.1"
@@ -1253,6 +1187,7 @@ envs: server: ssl_cert: {
 	anchor:      "workspace-managed-tls"
 	type:        "path"
 	secret:      true
+	fromFile:    true
 	example:     "file:/etc/workspace/ssl/server.crt"
 	scope:       "org"
 	since:       "0.0.21"
@@ -1290,6 +1225,7 @@ envs: server: ssl_key: {
 	anchor:      "workspace-managed-tls"
 	type:        "path"
 	secret:      true
+	fromFile:    true
 	scope:       "org"
 	since:       "0.0.21"
 	example:     "file:/etc/workspace/ssl/server.key"

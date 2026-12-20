@@ -25,6 +25,7 @@ import (
 	example?:         string
 	scope?:           "platform" | "org" | "project"
 	secret?:          bool
+	fromFile?:        bool
 	pattern?:         string
 	env:              =~"^WS_[A-Z0-9_]+$"
 
@@ -45,7 +46,7 @@ import (
 			}
 		}
 	}
-	if (secret & true) != _|_ {default: !~"^file:" | null}
+	if (fromFile & true) != _|_ {default: !~"^file:" | null}
 
 	if pattern != _|_ if type != "list" {
 		if (default & string) != _|_ {default: =~"^(?:\(pattern))$"}
