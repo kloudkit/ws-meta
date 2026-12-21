@@ -567,6 +567,8 @@ commands:
             - name: share
               default: "false"
               usage: Also make the site public on its proxy-domain host until you stop; dotfiles, directory listings and links leaving the folder answer 404
+            - name: token
+              usage: 'Answer only requests that carry a token: the bare flag (auto) generates one and adds it to the printed URL, --token=<value> uses that value, --token=file:<path> reads it from a file; an inline value is readable by every container user in /proc/<pid>/cmdline, so use file: for a value you set'
         - name: ws-cli serve mcp
           since: 0.6.2
           synopsis: Serve the workspace tools to AI agents over MCP
@@ -588,6 +590,8 @@ commands:
               shorthand: p
               default: "9100"
               usage: Port to serve metrics on
+            - name: token
+              usage: 'Answer only requests that carry a token: the bare flag (auto) generates one and adds it to the printed URL, --token=<value> uses that value, --token=file:<path> reads it from a file; an inline value is readable by every container user in /proc/<pid>/cmdline, so use file: for a value you set'
     - name: ws-cli show
       since: 0.2.0
       synopsis: Display information about the current workspace instance
