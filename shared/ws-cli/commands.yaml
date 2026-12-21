@@ -548,8 +548,11 @@ commands:
         # Serve it and make it public on its proxy-domain host until Ctrl+C
         ws-cli serve current --share
 
-        # Serve the workspace tools to an AI agent over stdio
+        # Serve the workspace tools to every AI agent over HTTP on 127.0.0.1
         ws-cli serve mcp
+
+        # Serve them to one AI agent that starts the server over stdio
+        ws-cli serve mcp --stdio
       commands:
         - name: ws-cli serve current
           since: 0.2.0
@@ -572,8 +575,18 @@ commands:
         - name: ws-cli serve mcp
           since: 0.6.2
           synopsis: Serve the workspace tools to AI agents over MCP
-          description: 'Run a Model Context Protocol server on stdin and stdout, for an AI agent in the workspace to start. Its tools are the ws-cli commands that opt in: read-only ones by default, the ones that act on the workspace too with WS_AI_MCP_ALLOW_WRITE, narrowed to the groups or tools named in WS_AI_MCP_TOOLS.'
-          usage: ws-cli serve mcp
+          description: 'Run a Model Context Protocol server for the AI agents in the workspace: one shared server over streamable HTTP on 127.0.0.1 by default, or with --stdio a server on stdin and stdout for a single agent to start. Its tools are the ws-cli commands that opt in: read-only ones by default, the ones that act on the workspace too with WS_AI_MCP_ALLOW_WRITE, narrowed to the groups or tools named in WS_AI_MCP_TOOLS.'
+          usage: ws-cli serve mcp [flags]
+          options:
+            - name: port
+              shorthand: p
+              default: "7180"
+              usage: Port to serve MCP on 127.0.0.1
+            - name: stdio
+              default: "false"
+              usage: Serve one agent on stdin and stdout instead of HTTP
+            - name: token
+              usage: 'Answer only requests that carry a token: the bare flag (auto) generates one and adds it to the printed URL, --token=<value> uses that value, --token=file:<path> reads it from a file; an inline value is readable by every container user in /proc/<pid>/cmdline, so use file: for a value you set'
         - name: ws-cli serve metrics
           since: 0.2.0
           synopsis: Start the Prometheus metrics server
