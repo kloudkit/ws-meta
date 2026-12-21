@@ -188,6 +188,7 @@ envs: auth: mode: {
 	scope:       "platform"
 	since:       "0.4.0"
 	example:     "oidc"
+	pattern:     "password|oidc"
 	description: "Web authentication mode, either `password` or `oidc`."
 	longDescription: """
 		- `password` *(default)*: the editor's built-in password login via

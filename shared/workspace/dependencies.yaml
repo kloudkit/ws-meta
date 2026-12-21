@@ -787,7 +787,7 @@ dependencies:
 
   ws-cli:
     cmd: ws-cli --version
-    currentDigest: 677020c8c403741bc371981a80cc5953291f1730
+    currentDigest: be8368a7fc23fbe2a4462496bb2e5fc0f59258f6
     currentValue: main
     datasource: git-refs
     home: https://github.com/kloudkit/ws-cli

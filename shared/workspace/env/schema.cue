@@ -11,6 +11,11 @@ import (
 
 #Page: =~"^/[\\w./-]+$"
 
+_boolean: {
+	true:  ["1", "true"]
+	false: ["0", "false"]
+}
+
 #Group: {
 	name?:      string
 	reference?: #Page
@@ -31,7 +36,10 @@ import (
 	pattern?:         string
 	env:              =~"^WS_[A-Z0-9_]+$"
 
-	if type == "boolean" {default: *false | bool}
+	if type == "boolean" {
+		default: *false | bool
+		if example != _|_ {example: or(list.Concat([_boolean.true, _boolean.false]))}
+	}
 	if type == "integer" {default: *null | int}
 	if type == "string" {default: *null | string}
 	if type == "path" {default: *null | =~"^(~|~/.*|/.*)$"}

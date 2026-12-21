@@ -20,6 +20,7 @@ out: {
 			}}
 		}
 	}}
+	boolean:    _boolean
 	deprecated: {for n, d in D {(n): {for f, v in d {(f): [if f == "message" {v + "\n"}, v][0]}}}}
 }
 
