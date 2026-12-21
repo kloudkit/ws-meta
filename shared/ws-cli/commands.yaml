@@ -173,14 +173,18 @@ commands:
           since: 0.2.0
           synopsis: Show detailed information about a feature
           description: Show a feature's description and the options it accepts, each with its default.
-          usage: ws-cli feature info <name>
+          usage: ws-cli feature info <name> [flags]
           mcp:
             name: feature_info
             access: read
+          options:
+            - name: store
+              default: "false"
+              usage: Also read the ws-feature-<name> packages in the feature stores
         - name: ws-cli feature install
           since: 0.2.0
           synopsis: Install additional pre-configured features
-          description: Run a feature's playbook to install it. Pass variables with --opt KEY=VAL, and skip parts you do not want with --skip-extensions, --skip-completion, or --skip-repository.
+          description: Run a feature's playbook to install it. A name with no local playbook installs from a ws-feature-<name> package in the feature stores. Pass variables with --opt KEY=VAL, and skip parts you do not want with --skip-extensions, --skip-completion, or --skip-repository.
           usage: ws-cli feature install <name> [flags]
           options:
             - name: opt
@@ -198,13 +202,17 @@ commands:
         - name: ws-cli feature list
           since: 0.2.0
           synopsis: List available features that can be installed
-          description: 'List the features you can install, marking where each comes from: the shipped set, a workspace override, or your own ~/.ws/features.d.'
-          usage: ws-cli feature list
+          description: 'List the features you can install, marking where each comes from: the shipped set, a workspace override, your own ~/.ws/features.d, or the feature stores.'
+          usage: ws-cli feature list [flags]
           aliases:
             - ls
           mcp:
             name: feature_list
             access: read
+          options:
+            - name: store
+              default: "false"
+              usage: Also read the ws-feature-<name> packages in the feature stores
         - name: ws-cli feature new
           since: 0.2.0
           synopsis: Print boilerplate for a custom feature playbook
@@ -215,14 +223,14 @@ commands:
             ws-cli feature new redis > ~/.ws/features.d/redis.yaml
         - name: ws-cli feature store
           since: 0.2.0
-          synopsis: List packages available in the feature store
-          description: List the artifacts published to the feature store (WS_FEATURES_STORE_URL), the offline mirror that features install from when the network is locked down.
+          synopsis: Show the feature stores and whether each answers
+          description: List the OCI channels in WS_FEATURES_STORES, in priority order, and whether each registry answers.
           usage: ws-cli feature store
           mcp:
             name: feature_store
             access: read
             when:
-                - features.store_url
+                - features.stores
     - name: ws-cli info
       since: 0.2.0
       synopsis: Display workspace information
