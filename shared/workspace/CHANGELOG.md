@@ -12,6 +12,7 @@
 - ✨ List store features with `ws-cli feature list --store` and `info --store` *(ws-cli)*
 - ✨ Run the pixi install step as `kloud` without `sudo`; `gh`, `glab`, `rclone`, `sops`, `gcloud` and `dotnet` need no `sudo`
 - ✨ Abort the boot on a failed `WS_FEATURES_ADDITIONAL` install when `WS_STARTUP_FAIL_ON_ERROR` is set
+- ✨ Point installed features at the current `WS_FEATURES_STORES` at boot, so `pixi global update` follows a moved store
 
 ### Fixed
 
@@ -20,6 +21,8 @@
 
 ### Breaking
 
+- 💥 Ship OpenCode and its `sst-dev.opencode` extension in the image; the `opencode` feature is gone
+- 💥 Drop `yarn`, `pylint`, and the Go tools gopls replaces *(`go-outline`, `gotests`, `gomodifytags`)*
 - 💥 Serve feature stores over OCI only; `WS_FEATURES_STORE_URL` is removed, list `oci://` channels in `WS_FEATURES_STORES`
 - 💥 Remove `WS_FEATURES_STORE_ALLOW_FALLBACK`; stores serve no APT packages
 - 💥 Show the configured stores and whether each answers in `ws-cli feature store` *(ws-cli)*

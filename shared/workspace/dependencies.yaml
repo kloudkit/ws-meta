@@ -20,6 +20,7 @@ dependencies:
   aardvark-dns:
     cmd: /usr/lib/podman/aardvark-dns --version
     datasource: deb
+    group: Containers
     home: https://github.com/containers/aardvark-dns
     license: Apache 2
     version: 1.14.0
@@ -45,21 +46,30 @@ dependencies:
   bat:
     cmd: bat --version
     datasource: github-releases
-    group: CLI Tools
+    group: Shell
     home: https://github.com/sharkdp/bat
     package: sharkdp/bat
     license: Apache 2
     version: 0.27.0
 
+  bubblewrap:
+    cmd: bwrap --version
+    datasource: deb
+    group: CLI Tools
+    home: https://github.com/containers/bubblewrap
+    license: LGPL 2
+    version: 0.12.0
+
   build-essential:
     datasource: deb
+    group: System
     home: https://packages.debian.org/build-essential
     license: GPL 2
 
   buildx:
     cmd: docker buildx version
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Containers
     home: https://github.com/docker/buildx
     license: Apache 2
     package: docker/buildx
@@ -74,7 +84,7 @@ dependencies:
   claude-code:
     cmd: claude --version
     datasource: github-releases
-    group: CLI Tools
+    group: AI Agents
     home: https://github.com/anthropics/claude-code
     license: Anthropic PBC
     package: anthropics/claude-code
@@ -97,7 +107,7 @@ dependencies:
   containerd.io:
     cmd: containerd --version
     datasource: deb
-    group: Docker & Kubernetes
+    group: Containers
     home: https://github.com/containerd/containerd
     license: Apache 2
     track: false
@@ -106,7 +116,7 @@ dependencies:
   crane:
     cmd: crane version
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Containers
     home: https://github.com/google/go-containerregistry
     license: Apache 2
     package: google/go-containerregistry
@@ -115,7 +125,7 @@ dependencies:
   cspell:
     cmd: cspell --version
     datasource: npm
-    group: CLI Tools
+    group: Linters
     home: https://github.com/streetsidesoftware/cspell
     license: MIT
     version: 10.7.0
@@ -159,24 +169,24 @@ dependencies:
   docker:
     cmd: dockerd --version
     datasource: deb
-    group: Docker & Kubernetes
+    group: Containers
     home: https://docs.docker.com/engine
     license: Apache 2
     package: docker-ce
     track: false
     version: 29.10.0
 
-  docker CLI:
+  docker-cli:
     datasource: deb
     home: https://docs.docker.com/engine
     license: Apache 2
     package: docker-ce-cli
     track: false
 
-  docker compose:
+  docker-compose:
     cmd: docker compose version
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Containers
     home: https://github.com/docker/compose
     license: Apache 2
     package: docker/compose
@@ -184,7 +194,7 @@ dependencies:
 
   docker-py:
     datasource: pypi
-    group: Python
+    group: Ansible
     home: https://github.com/docker/docker-py
     license: Apache 2
     package: docker
@@ -202,7 +212,7 @@ dependencies:
   eza:
     cmd: eza --version
     datasource: deb
-    group: CLI Tools
+    group: Shell
     home: https://github.com/eza-community/eza
     license: MIT
     track: false
@@ -210,13 +220,14 @@ dependencies:
 
   fuse-overlayfs:
     datasource: deb
+    group: Containers
     home: https://github.com/containers/fuse-overlayfs
     license: GPL 3
 
   fzf:
     cmd: fzf --version
     datasource: github-releases
-    group: CLI Tools
+    group: Shell
     home: https://github.com/junegunn/fzf
     license: MIT
     package: junegunn/fzf
@@ -247,7 +258,7 @@ dependencies:
     license: GPL 3
     version: 2.4.7
 
-  Go:
+  go:
     cmd: go version
     datasource: github-tags
     group: Go
@@ -255,22 +266,6 @@ dependencies:
     license: BSD 3
     package: golang/go
     version: 1.27.5
-
-  go-outline:
-    datasource: go
-    group: Go
-    home: https://github.com/ramya-rao-a/go-outline
-    license: MIT
-    package: github.com/ramya-rao-a/go-outline
-    version: 0.0.0-20210608161538-9736a4bde949
-
-  gomodifytags:
-    datasource: go
-    group: Go
-    home: https://github.com/fatih/gomodifytags
-    license: MIT
-    package: github.com/fatih/gomodifytags
-    version: 1.17.0
 
   goplay:
     datasource: go
@@ -288,23 +283,10 @@ dependencies:
     package: golang.org/x/tools/gopls
     version: 0.25.0
 
-  gotests:
-    build:
-      main: ./gotests
-      module: github.com/cweill/gotests
-      upgrade:
-        golang.org/x/mod: 0.40.0
-    datasource: go
-    group: Go
-    home: https://github.com/cweill/gotests/gotests
-    license: Apache 2
-    package: github.com/cweill/gotests/gotests
-    version: 1.10.0
-
   hadolint:
     cmd: hadolint --version
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Linters
     home: https://github.com/hadolint/hadolint
     license: GPL 3
     package: hadolint/hadolint
@@ -313,7 +295,7 @@ dependencies:
   helm:
     cmd: helm version --short
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Kubernetes
     home: https://github.com/helm/helm
     license: Apache 2
     package: helm/helm
@@ -378,7 +360,7 @@ dependencies:
         oras.land/oras-go/v2: 2.6.2
     cmd: k9s version
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Kubernetes
     home: https://github.com/derailed/k9s
     license: Apache 2
     package: derailed/k9s
@@ -387,7 +369,7 @@ dependencies:
   kind:
     cmd: kind version
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Kubernetes
     home: https://github.com/kubernetes-sigs/kind
     license: Apache 2
     package: kubernetes-sigs/kind
@@ -410,7 +392,7 @@ dependencies:
         oras.land/oras-go/v2: 2.6.2
     cmd: kube-linter version
     datasource: github-releases
-    group: Docker & Kubernetes
+    group: Linters
     home: https://github.com/stackrox/kube-linter
     license: Apache 2
     package: stackrox/kube-linter
@@ -419,7 +401,7 @@ dependencies:
   kubectl:
     cmd: kubectl version --client=true
     datasource: deb
-    group: Docker & Kubernetes
+    group: Kubernetes
     home: https://kubernetes.io/docs/tasks/tools
     license: Apache 2
     track: false
@@ -427,7 +409,7 @@ dependencies:
 
   kubernetes-py:
     datasource: pypi
-    group: Python
+    group: Ansible
     home: https://github.com/kubernetes-client/python
     license: Apache
     package: kubernetes
@@ -474,6 +456,7 @@ dependencies:
   man:
     cmd: man --version
     datasource: deb
+    group: System
     home: https://savannah.nongnu.org/projects/man-db
     license: GPL 2
     package: man-db
@@ -482,7 +465,7 @@ dependencies:
   markdownlint:
     cmd: markdownlint --version
     datasource: npm
-    group: CLI Tools
+    group: Linters
     home: https://github.com/igorshubovych/markdownlint-cli
     license: MIT
     package: markdownlint-cli
@@ -499,13 +482,13 @@ dependencies:
 
   netaddr:
     datasource: pypi
-    group: Networking Tools
+    group: Ansible
     home: https://github.com/drkjam/netaddr
     license: BSD
     version: 1.3.0
     with: ansible-core
 
-  Node.js:
+  nodejs:
     cmd: node --version
     datasource: github-tags
     group: Node.js
@@ -525,7 +508,7 @@ dependencies:
 
   oh-my-zsh:
     datasource: github-releases
-    group: Terminal
+    group: Shell
     home: https://ohmyz.sh
     license: MIT
     track: false
@@ -541,15 +524,23 @@ dependencies:
     track: false
     version: 2.44.0
 
+  opencode:
+    cmd: opencode --version
+    datasource: npm
+    group: AI Agents
+    home: https://github.com/anomalyco/opencode
+    license: MIT
+    package: "@opencode/cli"
+    version: 2.6.6
+
   openssh-server:
     datasource: deb
     home: https://www.openssh.com
     license: BSD 2
-    package: openssh-server
 
   passlib:
     datasource: pypi
-    group: Python
+    group: Ansible
     home: https://github.com/notypecheck/passlib
     license: BSD
     version: 1.9.6
@@ -558,6 +549,7 @@ dependencies:
   passt:
     cmd: pasta --version
     datasource: deb
+    group: Containers
     home: https://passt.top
     license: GPL 2
 
@@ -592,13 +584,12 @@ dependencies:
     group: Node.js
     home: https://github.com/pnpm/pnpm
     license: MIT
-    package: pnpm
     version: 12.29.0
 
   podman:
     cmd: podman --version
     datasource: deb
-    group: Docker & Kubernetes
+    group: Containers
     home: https://github.com/containers/podman
     license: Apache 2
     version: 5.4.2
@@ -606,7 +597,7 @@ dependencies:
   prek:
     cmd: prek --version
     datasource: github-releases
-    group: CLI Tools
+    group: Linters
     home: https://github.com/j178/prek
     license: MIT
     package: j178/prek
@@ -621,15 +612,6 @@ dependencies:
     package: procps
     version: 4.0.4
 
-  pylint:
-    cmd: pylint --version
-    datasource: pypi
-    group: Python
-    home: https://github.com/pylint-dev/pylint
-    license: GPL 2
-    tool: true
-    version: 4.2.0
-
   pyrefly:
     cmd: pyrefly --version
     datasource: pypi
@@ -639,7 +621,7 @@ dependencies:
     tool: true
     version: 1.5.3
 
-  Python:
+  python:
     cmd: python3 --version
     datasource: github-tags
     group: Python
@@ -678,10 +660,10 @@ dependencies:
     tool: true
     version: 0.17.7
 
-  ShellCheck:
+  shellcheck:
     cmd: shellcheck --version
     datasource: github-releases
-    group: CLI Tools
+    group: Linters
     home: https://github.com/koalaman/shellcheck
     license: GPL 3
     package: koalaman/shellcheck
@@ -690,9 +672,18 @@ dependencies:
   slirp4netns:
     cmd: slirp4netns --version
     datasource: deb
+    group: Containers
     home: https://github.com/rootless-containers/slirp4netns
     license: GPL 2
     version: 1.2.1
+
+  socat:
+    cmd: socat -V
+    datasource: deb
+    group: Networking Tools
+    home: http://www.dest-unreach.org/socat
+    license: GPL 2
+    version: 1.8.0
 
   ssh:
     cmd: (ssh -V) > >(cat) 2>&1
@@ -707,6 +698,7 @@ dependencies:
   sshpass:
     cmd: sshpass -V
     datasource: deb
+    group: Networking Tools
     home: https://github.com/kevinburke/sshpass
     license: GPL 2
     version: "1.10"
@@ -714,7 +706,7 @@ dependencies:
   starship:
     cmd: starship --version
     datasource: github-releases
-    group: Terminal
+    group: Shell
     home: https://starship.rs
     license: ISC
     package: starship/starship
@@ -731,6 +723,7 @@ dependencies:
   sudo:
     cmd: sudo -V
     datasource: deb
+    group: System
     home: https://www.sudo.ws
     license: ISC
     version: 1.9.16
@@ -749,6 +742,7 @@ dependencies:
 
   uidmap:
     datasource: deb
+    group: Containers
     home: https://github.com/shadow-maint/shadow
     license: GPL 2
 
@@ -787,9 +781,10 @@ dependencies:
 
   ws-cli:
     cmd: ws-cli --version
-    currentDigest: 4b3ce60314173c3da471de709dff00f52476fa2c
+    currentDigest: 45d5d46f875def7bce17fb64d9b87d92bfdbfd31
     currentValue: main
     datasource: git-refs
+    group: CLI Tools
     home: https://github.com/kloudkit/ws-cli
     license: MIT
     package: github.com/kloudkit/ws-cli
@@ -798,19 +793,11 @@ dependencies:
   yamllint:
     cmd: yamllint --version
     datasource: pypi
-    group: CLI Tools
+    group: Linters
     home: https://github.com/adrienverge/yamllint
     license: GPL 3
     tool: true
     version: 1.38.0
-
-  yarn:
-    cmd: yarn --version
-    datasource: npm
-    group: Node.js
-    home: https://github.com/yarnpkg/yarn
-    license: BSD 2
-    version: 1.22.22
 
   yq:
     cmd: yq --version
@@ -824,14 +811,14 @@ dependencies:
   zsh:
     cmd: zsh --version
     datasource: deb
-    group: Terminal
+    group: Shell
     home: https://www.zsh.org
     license: MIT
     version: "5.9"
 
   zsh-autosuggestions:
     datasource: github-tags
-    group: Terminal
+    group: Shell
     home: https://github.com/zsh-users/zsh-autosuggestions
     license: MIT
     track: false

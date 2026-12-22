@@ -135,6 +135,11 @@ extensions:
     license: MIT
     home: https://github.com/samuelcolvin/jinjahtml-vscode
 
+  sst-dev.opencode:
+    name: OpenCode
+    license: MIT
+    home: https://github.com/sst/opencode
+
   streetsidesoftware.code-spell-checker:
     name: Code Spell Checker
     license: GPL 3
