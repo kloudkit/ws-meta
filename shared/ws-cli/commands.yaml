@@ -236,8 +236,8 @@ commands:
       synopsis: Display workspace information
       description: 'Report facts about the running workspace: version, effective environment, installed extensions, live resource metrics, and uptime.'
       example: |-
-        # Show the full version table
-        ws-cli info version --all
+        # Show the installed versions
+        ws-cli info version
 
         # Watch live resource usage
         ws-cli info metrics
@@ -279,18 +279,12 @@ commands:
             access: read
         - name: ws-cli info version
           since: 0.2.0
-          synopsis: Display installed workspace version
-          description: 'Print the workspace version. --all expands to the full table: workspace, ws-cli, and VS Code.'
-          usage: ws-cli info version [flags]
+          synopsis: Display installed workspace versions
+          description: Print the versions of the workspace, ws-cli, and VS Code.
+          usage: ws-cli info version
           mcp:
             name: info_version
             access: read
-            flags:
-                - all
-          options:
-            - name: all
-              default: "false"
-              usage: Show all version information
     - name: ws-cli log
       since: 0.2.0
       synopsis: Log messages
