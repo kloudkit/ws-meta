@@ -371,7 +371,7 @@ commands:
     - name: ws-cli logs
       since: 0.2.0
       synopsis: Retrieve workspace logs
-      description: 'Read a workspace daemon''s log: the main log by default, or --target metrics|docker|cloudflared. Filter by --level and limit with --tail.'
+      description: 'Read a workspace daemon''s log: the main log by default, or --target metrics|mcp|docker|cloudflared. Filter by --level and limit with --tail.'
       usage: ws-cli logs [flags]
       example: |-
         # Stream errors live, starting from the last 100 lines
@@ -400,7 +400,7 @@ commands:
           usage: Number of lines to show from the end (0 for all)
         - name: target
           default: main
-          usage: Log target to read (main|metrics|docker|cloudflared)
+          usage: Log target to read (main|metrics|mcp|docker|cloudflared)
     - name: ws-cli port
       since: 0.6.2
       synopsis: Share and list the workspace's ports
@@ -691,7 +691,7 @@ commands:
             - name: ws-cli show path log
               since: 0.8.0
               synopsis: Display the path of a workspace log file
-              description: 'Print the path of a workspace daemon''s log file under the logging directory: main, metrics, docker or cloudflared.'
+              description: 'Print the path of a workspace daemon''s log file under the logging directory: main, metrics, mcp, docker or cloudflared.'
               usage: ws-cli show path log <NAME>
               mcp:
                 name: show_path_log
