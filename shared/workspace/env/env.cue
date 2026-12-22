@@ -704,38 +704,47 @@ envs: features: dir: {
 		"""
 }
 
-envs: features: store_allow_fallback: {
+envs: features: stores: {
 	reference:   "/tools/feature-store"
-	anchor:      "drift-resolution"
-	type:        "boolean"
+	anchor:      "point-the-workspace-at-it"
+	type:        "list"
 	scope:       "org"
-	since:       "0.3.0"
-	description: "Allow upstream Debian fallback on older-drift detection."
+	since:       "0.8.0"
+	pattern:     #"oci://\S+"#
+	example:     "oci://fs.internal/kloudkit oci://fs.internal/conda-forge"
+	description: "OCI conda channels that features install their tools from, in priority order."
 	longDescription: """
-		When the ws-feature-store serves a package strictly older than what
-		the workspace already has installed, or cannot satisfy the install,
-		opt into temporarily re-enabling `debian.sources` for this install.
-		Only effective when `WS_APT_DISABLED_REPOS` covers `debian`. In
-		air-gapped deployments *(no path to `deb.debian.org`)* this knob has
-		no effect, the install proceeds via the per-install Pin fragment
-		regardless.
+		Rendered verbatim into `default-channels` in `/etc/pixi/config.toml`
+		at startup. Channel priority is strict: the first channel that has a
+		package supplies it.
+
+		When unset, features install from pixi's default `conda-forge`
+		channel, and the tools only the `kloudkit` channel carries download
+		from upstream.
 		"""
 }
 
-envs: features: store_url: {
+envs: features: stores_credentials: {
 	reference:   "/tools/feature-store"
 	anchor:      "point-the-workspace-at-it"
 	type:        "string"
 	scope:       "org"
-	since:       "0.2.0"
-	example:     "http://feature-store.local:8080"
-	description: "URL of a ws-feature-store instance used as a local mirror."
+	secret:      true
+	fromFile:    true
+	since:       "0.8.0"
+	description: "Credentials for private feature stores, as a rattler authentication file."
 	longDescription: """
-		When set, workspace features that require third-party APT repositories
-		*(e.g. dotnet, gcloud, php, etc.)* will fetch packages from
-		this URL instead of enabling individual vendor repositories.
-		Features that install static binaries download them from the
-		store's artifacts as well.
+		Copied at startup to `/run/workspace/rattler-auth.json` *(mode
+		`0600`)*, which `RATTLER_AUTH_FILE` names, so the secret never lands
+		on a persisted volume.
+
+		**Resolution chain:**
+
+		1. Env literal: `WS_FEATURES_STORES_CREDENTIALS={"fs.internal": ...}`.
+		2. `file:` env value: `WS_FEATURES_STORES_CREDENTIALS=file:/path/to/auth.json`.
+		3. Convention default: file mounted at
+		   `/run/secrets/workspace/features/stores_credentials`.
+		4. Schema default *(unset)*.
 		"""
 }
 

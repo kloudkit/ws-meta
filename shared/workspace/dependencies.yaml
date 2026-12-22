@@ -575,7 +575,7 @@ dependencies:
     group: Python
     home: https://pip.pypa.io
     license: MIT
-    version: 26.3
+    version: "26.3"
 
   pixi:
     cmd: pixi --version
@@ -787,7 +787,7 @@ dependencies:
 
   ws-cli:
     cmd: ws-cli --version
-    currentDigest: be8368a7fc23fbe2a4462496bb2e5fc0f59258f6
+    currentDigest: 4b3ce60314173c3da471de709dff00f52476fa2c
     currentValue: main
     datasource: git-refs
     home: https://github.com/kloudkit/ws-cli

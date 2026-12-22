@@ -6,6 +6,33 @@
 
 - ✨ Admit an OIDC user by ID token `sub` with a `sub:<value>` entry in `WS_AUTH_OIDC_ALLOWED_EMAILS` *(ws-server)*
 - ✨ Mark the level a portal may set each setting at with `scope:` *(`platform`, `org`, `project`)* in the env reference
+- ✨ Install features from one or more OCI feature stores listed in `WS_FEATURES_STORES`, first channel wins
+- ✨ Sign in to private feature stores with `WS_FEATURES_STORES_CREDENTIALS`, kept in `/run/workspace`
+- ✨ Install a feature the image does not ship from a `ws-feature-<name>` package in the stores *(ws-cli)*
+- ✨ List store features with `ws-cli feature list --store` and `info --store` *(ws-cli)*
+- ✨ Run the pixi install step as `kloud` without `sudo`; `gh`, `glab`, `rclone`, `sops`, `gcloud` and `dotnet` need no `sudo`
+- ✨ Abort the boot on a failed `WS_FEATURES_ADDITIONAL` install when `WS_STARTUP_FAIL_ON_ERROR` is set
+
+### Fixed
+
+- 🐛 Run boot-time feature installs again: component loggers no longer leave the console non-blocking for Ansible
+- 🐛 Finish `0000-init-directories` cleanly when the server root is not root-owned, so `WS_STARTUP_FAIL_ON_ERROR` boots
+
+### Breaking
+
+- 💥 Serve feature stores over OCI only; `WS_FEATURES_STORE_URL` is removed, list `oci://` channels in `WS_FEATURES_STORES`
+- 💥 Remove `WS_FEATURES_STORE_ALLOW_FALLBACK`; stores serve no APT packages
+- 💥 Show the configured stores and whether each answers in `ws-cli feature store` *(ws-cli)*
+- 💥 Install `cpp` from conda: its `gcc`, `g++` and `cc` take over every build, and apt `-dev` libraries are not seen
+- 💥 Offer `cpp` versions 14, 15 and 16, and `dotnet` 10.0 and 11.0; .NET 8.0 and 9.0 are gone
+- 💥 Install `rust` from conda with `rust-src`; `rustup` and the `profile` and `toolchain` options are gone
+- 💥 Install `bun`, `gh`, `glab`, `jf`, `oc`, `rclone`, `restic`, `sops` and `terraform` with pixi into `~/.local/pixi`
+- 💥 Move `image-extras` (`syft`, `grype`, `dive`, `osv-scanner`), `gcloud` (`google-cloud-sdk`), `conan`'s `cmake` to pixi
+- 💥 Drop the `install_url` and `version` options of the pixi-installed features, `skip_repository` of `dotnet` and `gcloud`
+- 💥 Drop `skip_completion` (`--skip-completion`) of `bun`, `gh`, `glab` and `rclone`; pixi links their completions
+- 💥 Need the internet for npm and pip features, `tshark` and `additional-apt`, store or not
+- 💥 Point `RATTLER_AUTH_FILE` at `/run/workspace/rattler-auth.json`
+- 💥 Drop the Charm apt source and the Microsoft, Google and Charm keys; `gum` and `glow` no longer resolve with apt
 
 ## [0.7.0] — 2026-12-16
 
