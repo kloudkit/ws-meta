@@ -85,11 +85,11 @@ deprecated: {
 	WS_FEATURES_STORE_ALLOW_FALLBACK:         {use: null, since: "0.8.0", removed: "0.8.0", message: "Stores serve no APT packages."}
 	WS_FEATURES_STORE_URL:                    {use: "WS_FEATURES_STORES", since: "0.8.0", removed: "0.8.0", message: "List oci:// channel URLs."}
 	WS_LOGGING_AUTH_PROXY_FILE:               {use: null, since: "0.6.0", removed: "0.6.0", message: "Sign-in events are in the main workspace log."}
-	WS_LOGGING_CLOUDFLARED_FILE:              {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli show path log <name>."}
+	WS_LOGGING_CLOUDFLARED_FILE:              {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli info path log <name>."}
 	WS_LOGGING_DISABLE_CONSOLE_OUTPUT:        {use: "WS_LOGGING_CONSOLE_OUTPUT_DISABLE", since: "0.8.0", removed: "0.8.0"}
-	WS_LOGGING_DOCKER_FILE:                   {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli show path log <name>."}
-	WS_LOGGING_MAIN_FILE:                     {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli show path log <name>."}
-	WS_LOGGING_METRICS_FILE:                  {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli show path log <name>."}
+	WS_LOGGING_DOCKER_FILE:                   {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli info path log <name>."}
+	WS_LOGGING_MAIN_FILE:                     {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli info path log <name>."}
+	WS_LOGGING_METRICS_FILE:                  {use: null, since: "0.8.0", removed: "0.8.0", message: "ws-cli names the log file; run ws-cli info path log <name>."}
 	WS_PASSWORD:                              {use: "WS_AUTH_PASSWORD", since: "0.0.20", removed: "0.1.0"}
 	WS_PASSWORD_HASHED:                       {use: "WS_AUTH_PASSWORD", since: "0.0.20", removed: "0.1.0"}
 	WS_PORT:                                  {use: "WS_SERVER_PORT", since: "0.0.20", removed: "0.1.0"}

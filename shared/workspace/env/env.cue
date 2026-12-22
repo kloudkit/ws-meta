@@ -2,6 +2,36 @@ package env
 
 groups: ai: {name: "AI", reference: "/ai/mcp"}
 
+envs: ai: instructions: {
+	type:        "string"
+	fromFile:    true
+	since:       "0.8.0"
+	reference:   null
+	example:     "Run the tests before every commit."
+	description: "Extra instructions for the AI clients."
+	longDescription: """
+		Follows the workspace's own instructions in the block that startup
+		writes at the top of each client's instruction file.
+
+		For longer text, set `WS_AI_INSTRUCTIONS=file:/path/to/file.md`.
+		"""
+}
+
+envs: ai: instructions_override: {
+	type:        "string"
+	fromFile:    true
+	since:       "0.8.0"
+	reference:   null
+	example:     "file:/home/kloud/.ws/AGENTS.md"
+	description: "Instructions that replace the workspace's own for the AI clients."
+	longDescription: """
+		Replaces `/etc/workspace/ai/AGENTS.md`. The text can use that file's
+		`${ws_*}` placeholders, which startup fills in.
+
+		`WS_AI_INSTRUCTIONS` still follows it.
+		"""
+}
+
 envs: ai: mcp_allow_write: {
 	anchor:      "allow-tools-that-act-on-the-workspace"
 	type:        "boolean"
@@ -24,7 +54,8 @@ envs: ai: mcp_enable: {
 		When `true`, s6 runs `ws-cli serve mcp` at boot on
 		`127.0.0.1:<WS_AI_MCP_PORT>` and restarts it on death. It requires
 		the `WS_AI_MCP_TOKEN` bearer token, which the editor's terminals
-		see in that variable.
+		see in that variable. Startup registers it as `ws` with Claude Code,
+		Codex, OpenCode and Copilot CLI.
 
 		When unset, no server starts; a client can still start its own
 		with `ws-cli serve mcp --stdio`.
@@ -76,15 +107,26 @@ envs: ai: mcp_tools: {
 	type:        "list"
 	default:     "*"
 	since:       "0.6.2"
-	example:     "info show_env editor"
+	example:     "info config_show editor"
 	description: "Space-separated list of MCP tools to serve."
 	longDescription: """
-		Accepts a list of tool groups and tool names *(`show_env`)*; the
+		Accepts a list of tool groups and tool names *(`config_show`)*; the
 		[tool list](/ai/mcp#tools) names them.
 
 		When unset or `*`, all tools are served. An entry that names no
 		group or tool is ignored, and the tools that act on the workspace
 		also need `WS_AI_MCP_ALLOW_WRITE`.
+		"""
+}
+
+envs: ai: sync_disable: {
+	type:        "boolean"
+	since:       "0.8.0"
+	reference:   null
+	description: "Disables writing workspace content into the AI clients' files."
+	longDescription: """
+		Startup also removes the instruction blocks and the `ws` MCP server
+		entries it wrote earlier and leaves your own text unchanged.
 		"""
 }
 
@@ -858,7 +900,7 @@ envs: logging: console_output_disable: {
 	longDescription: """
 		When `true`, console logging will not be redirected to
 		`stdout/stderr`, however, logs will still be stored on disk at
-		`ws-cli show path log main`.
+		`ws-cli info path log main`.
 		"""
 	scope: "org"
 	since: "0.8.0"

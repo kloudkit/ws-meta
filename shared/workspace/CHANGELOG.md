@@ -9,12 +9,13 @@
 - ✨ Install features from one or more OCI feature stores listed in `WS_FEATURES_STORES`, first channel wins
 - ✨ Sign in to private feature stores with `WS_FEATURES_STORES_CREDENTIALS`, kept in `/run/workspace`
 - ✨ Install a feature the image does not ship from a `ws-feature-<name>` package in the stores *(ws-cli)*
-- ✨ List store features with `ws-cli feature list --store` and `info --store` *(ws-cli)*
+- ✨ List store features with `ws-cli feature list --store` and `show --store` *(ws-cli)*
 - ✨ Run the pixi install step as `kloud` without `sudo`; `gh`, `glab`, `rclone`, `sops`, `gcloud` and `dotnet` need no `sudo`
 - ✨ Abort the boot on a failed `WS_FEATURES_ADDITIONAL` install when `WS_STARTUP_FAIL_ON_ERROR` is set
 - ✨ Point installed features at the current `WS_FEATURES_STORES` at boot, so `pixi global update` follows a moved store
 - ✨ Run one shared `ws-cli serve mcp` on `127.0.0.1:7180` with `WS_AI_MCP_ENABLE`, behind the `WS_AI_MCP_TOKEN` bearer token
 - ✨ Generate the MCP token at boot when `WS_AI_MCP_TOKEN` is unset; editor terminals see it in `WS_AI_MCP_TOKEN`
+- ✨ Register the shared MCP server as `ws` with Claude Code, Codex, OpenCode and Copilot CLI at startup
 - ✨ Read the MCP server's log with `ws-cli logs --target mcp` *(ws-cli)*
 
 ### Fixed
@@ -28,7 +29,7 @@
 - 💥 Drop `yarn`, `pylint`, and the Go tools gopls replaces *(`go-outline`, `gotests`, `gomodifytags`)*
 - 💥 Serve feature stores over OCI only; `WS_FEATURES_STORE_URL` is removed, list `oci://` channels in `WS_FEATURES_STORES`
 - 💥 Remove `WS_FEATURES_STORE_ALLOW_FALLBACK`; stores serve no APT packages
-- 💥 Show the configured stores and whether each answers in `ws-cli feature store` *(ws-cli)*
+- 💥 Show the configured stores and whether each answers in `ws-cli feature stores` *(ws-cli)*
 - 💥 Install `cpp` from conda: its `gcc`, `g++` and `cc` take over every build, and apt `-dev` libraries are not seen
 - 💥 Offer `cpp` versions 14, 15 and 16, and `dotnet` 10.0 and 11.0; .NET 8.0 and 9.0 are gone
 - 💥 Install `rust` from conda with `rust-src`; `rustup` and the `profile` and `toolchain` options are gone
@@ -39,6 +40,17 @@
 - 💥 Need the internet for npm and pip features, `tshark` and `additional-apt`, store or not
 - 💥 Point `RATTLER_AUTH_FILE` at `/run/workspace/rattler-auth.json`
 - 💥 Drop the Charm apt source and the Microsoft, Google and Charm keys; `gum` and `glow` no longer resolve with apt
+- 💥 Read settings with `ws-cli config get`, `check` and `show`, not `show env`; fix your `~/.ws/startup.d` scripts *(ws-cli)*
+- 💥 Rename `ws-cli show path` and `show ip` to `info path` and `info ip`, and `feature info` to `feature show` *(ws-cli)*
+- 💥 Rename `ws-cli info env` to `config list`, `port clear` to `port prune` and `seed ls` to `seed list` *(ws-cli)*
+- 💥 Rename `ws-cli serve current` to `serve dir`, and `feature store` to `feature stores` *(ws-cli)*
+- 💥 Rename `ws-cli secrets generate master` to `secrets new-key` and `generate login` to `hash-password` *(ws-cli)*
+- 💥 Print JSON from the `ws-cli editor` commands with `--json`; their `--raw` flag is gone *(ws-cli)*
+- 💥 Show every version in `ws-cli info version`; `--all` is gone, and scripts read `--json` *(ws-cli)*
+- 💥 Write `ws-cli` flags in full, after the subcommand; `log -i`, `-s`, `-p`, `logs -t`, `-l`, `serve -p` are gone *(ws-cli)*
+- 💥 Write file modes as `0o644`; `ws-cli seed` skips an entry with any other form, and `secrets --mode` refuses it *(ws-cli)*
+- 💥 Rename the MCP tools with their commands, such as `show_env` to `config_show` *(ws-cli)*
+- 💥 Ignore old tool names in `WS_AI_MCP_TOOLS` with a warning; a list of only old names serves no tools *(ws-cli)*
 
 ## [0.7.0] — 2026-12-16
 

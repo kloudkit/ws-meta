@@ -781,7 +781,7 @@ dependencies:
 
   ws-cli:
     cmd: ws-cli --version
-    currentDigest: 66740edf65f5454966265f3cc7fb363373f6d014
+    currentDigest: d20eb02d139d7d6a0a727c882ad1f4a982796061
     currentValue: main
     datasource: git-refs
     group: CLI Tools
