@@ -1,102 +1,263 @@
 name: ws-cli
-synopsis: ⚡ CLI companion to charge the workspace batteries
-description: The workspace command-line companion. Groups helpers for inspecting the running workspace, managing settings and secrets, driving the editor, and serving local assets. The startup scripts call most of them, and you can run any of them in the terminal.
+synopsis: ⚡ Charge the workspace batteries
+description: Inspect the workspace, read its settings, manage secrets, drive the editor and share what you run. The startup scripts use the same commands.
 aliases:
     - ws
+options:
+    - name: no-input
+      default: "false"
+      usage: Never ask a question, fail instead
+    - name: version
+      shorthand: v
+      default: "false"
+      usage: Show the version of ws-cli
 commands:
     - name: ws-cli clip
       since: 0.2.0
-      synopsis: Interact with the native clipboard
-      description: Reach the browser clipboard from the terminal.
+      synopsis: Use the browser clipboard from the terminal
+      description: Copy text to the browser clipboard, or paste from it. Pipe any command into `copy`, and `paste` into a file or another command.
       example: |-
-        # Save the browser clipboard to a file
+        # Save the clipboard to a file
         ws-cli clip paste > out.txt
 
-        # Search within it
+        # Search the clipboard
         ws-cli clip paste | grep "pattern"
 
-        # Send command output to the browser clipboard
+        # Copy the output of a command
         ls | ws-cli clip copy
       commands:
         - name: ws-cli clip copy
           since: 0.5.0
           synopsis: Copy stdin to the clipboard
-          description: Read stdin and write it to the browser clipboard. Pairs with the pbcopy/xclip/xsel shims for terminal clipboard access.
+          description: Copy what you pipe in to the browser clipboard. `pbcopy`, `xclip` and `xsel` do the same in the workspace.
           usage: ws-cli clip copy
         - name: ws-cli clip paste
           since: 0.2.0
-          synopsis: Paste clipboard content
-          description: Read the browser clipboard and write it to stdout, so you can redirect it to a file or pipe it onward. Pairs with the pbcopy/xclip/xsel shims for terminal clipboard access.
+          synopsis: Print the clipboard
+          description: Print the text on the browser clipboard. Redirect it to a file or pipe it into another command. `pbpaste`, `xclip` and `xsel` do the same in the workspace.
           usage: ws-cli clip paste
+    - name: ws-cli config
+      since: 0.8.0
+      synopsis: Read the settings of the workspace
+      description: Look up a setting by its dotted key, such as `server.port` for `WS_SERVER_PORT`. Use `show` and `list` to read settings yourself, and `get` and `check` in scripts.
+      example: |-
+        # List every setting and its value
+        ws-cli config list
+
+        # Show one setting
+        ws-cli config show server.port
+
+        # Read a value in a script
+        port=$(ws-cli config get server.port)
+      guide: |
+        ## Keys
+
+        A setting has a dotted key and a variable. The first `_` after `WS_` becomes the dot:
+
+        | Key | Variable |
+        | --- | --- |
+        | `server.port` | `WS_SERVER_PORT` |
+        | `auth.password` | `WS_AUTH_PASSWORD` |
+
+        ## Read a setting yourself
+
+        `show` prints the value, where it comes from and what the setting does. It never prints a secret:
+
+        ```sh
+        ws-cli config show server.port
+        ```
+
+        `list` prints every setting. It also names the `WS_*` variables that no setting declares, which is how you find a typo.
+
+        ## Read a setting in a script
+
+        `get` prints the bare value, secrets included:
+
+        ```sh
+        port=$(ws-cli config get server.port)
+        ```
+
+        Use `--as bool` to branch. It prints nothing:
+
+        ```sh
+        if ws-cli config get auth.sudo_disable --as bool; then
+          echo "sudo is off"
+        fi
+        ```
+
+        Use `--as list` to read one item per line:
+
+        ```sh
+        ws-cli config get apt.additional_packages --as list
+        ```
+
+        Use `check` when the value does not matter, only that someone set it:
+
+        ```sh
+        ws-cli config check server.port && echo "set"
+        ```
+
+        ## Exit codes
+
+        | Code | Meaning |
+        | --- | --- |
+        | 0 | The value was printed, is true or is set |
+        | 1 | The value is false, not set or not valid |
+        | 2 | The key or a flag is wrong, a bool is not valid, or the old variable is set too |
+        | 3 | `--validate` rejected an item |
+
+        Treat 2 as an error, not as false. `check` does not look the key up, so a mistyped key exits 1.
+      commands:
+        - name: ws-cli config check
+          since: 0.8.0
+          synopsis: Check whether a setting is set
+          description: Exit 0 when a setting is set, and 1 when it is not. Use it to guard a step in a script. With `--deprecated`, exit 1 with a warning when only the old variable is set, and 2 when both are.
+          usage: ws-cli config check <key> [flags]
+          example: |-
+            # Run a step only when a port is set
+            ws-cli config check server.port && echo "set"
+          options:
+            - name: deprecated
+              usage: Deprecated WS_* variable that also counts as set
+        - name: ws-cli config get
+          since: 0.8.0
+          synopsis: Print the value of a setting for scripts
+          description: Print the bare value of a setting, secrets included. Use `--as` to read it as a type. A bool prints nothing and exits 0 or 1, and a list prints one item per line. A wrong key exits 2, and an invalid value never exits 0.
+          usage: ws-cli config get <key> [flags]
+          example: |-
+            # Read the port
+            ws-cli config get server.port
+
+            # Read a value only when someone set it
+            ws-cli config get server.port --if-set --or-skip
+
+            # Branch on a boolean
+            if ws-cli config get auth.sudo_disable --as bool; then echo "no sudo"; fi
+          output: |
+            8443
+          options:
+            - name: as
+              usage: Read the value as this type (bool, int, list)
+            - name: delimiter
+              usage: Character between the items of a list
+            - name: deprecated
+              usage: Deprecated WS_* variable that also counts as set
+            - name: if-set
+              default: "false"
+              usage: Print the value only when its variable is set
+            - name: or-skip
+              default: "false"
+              usage: Exit 1 and log that the step was skipped when there is no value
+            - name: validate
+              usage: Regular expression that every item must match in full
+        - name: ws-cli config list
+          since: 0.8.0
+          synopsis: List every setting and its value
+          description: List every setting with its value and where the value comes from. Secrets are redacted. Variables that start with `WS_` but belong to no setting are named at the end, without their values.
+          usage: ws-cli config list [flags]
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+        - name: ws-cli config show
+          since: 0.8.0
+          synopsis: Show a setting, its source and what it does
+          description: Show the value of a setting, where the value comes from and what the setting does. A secret is redacted. Find the keys with `ws-cli config list`.
+          usage: ws-cli config show <key> [flags]
+          output: |2
+              server.port ───────────────────────────────────── WS_SERVER_PORT
+
+              Port on which the web server listens.
+
+              Value   8443
+              Source  process
+          mcp:
+            name: config_show
+            access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
     - name: ws-cli editor
       since: 0.5.0
-      synopsis: Inspect and drive the active editor session
-      description: 'Query and control the running editor window: list open tabs, read diagnostics and the current selection, open, reveal, or download a file, or open a terminal. Blocked over SSH, where there is no browser editor to reach.'
+      synopsis: Inspect and drive the editor
+      description: List the open tabs, read problems and the selection, open files, and start downloads and terminals. Run it in a terminal of the browser editor. The commands fail over SSH, where there is no editor to reach.
       example: |-
-        # List the open editor tabs
+        # List the open tabs
         ws-cli editor list
 
-        # Open a file at a specific line and column
+        # Open a file at a line and column
         ws-cli editor open src/main.go --selection 12:1
 
-        # Preview a document in an overlay instead of a tab
+        # Read a document in an overlay
         ws-cli editor open README.md --modal
 
-        # Run the tests in a new editor terminal
+        # Run the tests in a new terminal
         ws-cli editor terminal --name tests -- go test ./...
-      options:
-        - name: raw
-          default: "false"
-          usage: Output the raw JSON response without styling
       commands:
         - name: ws-cli editor diagnostics
           since: 0.5.0
-          synopsis: Show language diagnostics for the workspace (or a single file)
-          description: Pull language-server diagnostics (errors, warnings) from the editor, across the whole workspace or a single file with --uri.
+          synopsis: List the problems the editor found
+          description: List the errors and warnings that the language tools of the editor report. Use `--uri` to read one file instead of the whole workspace.
           usage: ws-cli editor diagnostics [flags]
           mcp:
             name: editor_diagnostics
             access: read
             flags:
                 - uri
+                - json
           options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
             - name: uri
-              usage: Filter to a single file (URI or absolute path)
+              usage: Show one file only, by URI or absolute path
         - name: ws-cli editor download
           since: 0.6.1
-          synopsis: Download a file to your computer
-          description: Ask the running editor window to download a file of any size to your computer through the browser. The editor asks first, naming the file with its full path and size; once you click Download it returns at once and the transfer shows in the browser's download bar. A folder is zipped first, as <folder>.zip (or --name) in its own temp folder, and the zip is downloaded; --zip zips without asking, a terminal is asked, and without either the folder is refused. The zip is deleted at once when the download does not start, and soon after it does, once the editor has opened it. Fails when file downloads are disabled (WS_EDITOR_FILE_DOWNLOADS_DISABLE), when the path is neither a regular file nor a folder, or when the prompt is cancelled or times out. Blocked over SSH.
+          synopsis: Download a file or folder to your computer
+          description: Download a file of any size to your computer through the browser. The editor asks you to confirm first. A folder is zipped into the temp folder, and the zip is deleted after the download. In a script, pass `--zip` to agree to that. The command fails when `WS_EDITOR_FILE_DOWNLOADS_DISABLE` is set, or when you cancel.
           usage: ws-cli editor download <path> [flags]
           options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
             - name: name
-              usage: File name for a folder's zip (default <folder>.zip; .zip added when missing)
+              usage: Name of the zip (default <folder>.zip)
             - name: zip
               default: "false"
-              usage: Zip a folder into the temp directory without asking, then download the zip
+              usage: Zip a folder without asking
         - name: ws-cli editor list
           since: 0.5.0
-          synopsis: List the currently open editor tabs
-          description: List the editor's open tabs, with each tab's path, language, and active or dirty state.
-          usage: ws-cli editor list
+          synopsis: List the open tabs
+          description: List the open tabs of the editor, with the path and language of each. The active tab and tabs with unsaved changes are marked.
+          usage: ws-cli editor list [flags]
           mcp:
             name: editor_list
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
         - name: ws-cli editor notify
           since: 0.5.0
-          synopsis: Raise a notification in the editor
-          description: Read a JSON payload from stdin and raise it as a notification in the running editor window. Requires a "message"; optional "detail", "actions", "modal", "timeout", and "severity" tune it. Prints the chosen action (or timeout) as JSON. Blocked over SSH.
+          synopsis: Show a notification in the editor
+          description: Show a notification in the editor from the JSON you pipe in. It needs a `message`, and accepts `detail`, `actions`, `modal`, `timeout` and `severity`. The command prints the chosen action, or the timeout, as JSON.
           usage: ws-cli editor notify
           example: |-
-            # A simple toast
+            # Show a message
             echo '{"message": "Build finished"}' | ws-cli editor notify
 
-            # Ask a question and read the chosen action
+            # Ask a question and read the answer
             echo '{"message": "Deploy now?", "actions": ["Yes", "No"]}' | ws-cli editor notify
         - name: ws-cli editor open
           since: 0.5.0
           synopsis: Open a file in the editor
-          description: 'Open a file in the running editor window: a tab in the current window by default, a preview tab with --preview, jumping to a range with --selection. Fails fast over SSH, where there is no browser editor to open into.'
-          usage: ws-cli editor open <file> [flags]
+          description: Open a file in a tab of the current editor window. Use `--selection` to jump to a range, and `--preview` for a tab that the next preview replaces.
+          usage: ws-cli editor open <path> [flags]
           mcp:
             name: editor_open
             access: write
@@ -106,25 +267,25 @@ commands:
           options:
             - name: modal
               default: "false"
-              usage: Open in a centered overlay instead of a tab
+              usage: Open an overlay instead of a tab
             - name: new-window
               default: "false"
               usage: Open in a new window
             - name: preview
               default: "false"
-              usage: Open as a preview tab (reuse-window only)
+              usage: Open a preview tab in the current window
             - name: reuse-window
               default: "false"
-              usage: Open in the current window as a tab (default)
+              usage: Open a tab in the current window (default)
             - name: selection
-              usage: 'Select a range: LINE:COL[-LINE:COL] (1-based)'
+              usage: Select a range, as LINE:COL[-LINE:COL] counted from 1
             - name: timeout
               default: 3s
-              usage: How long to wait for the editor to answer, such as 10s
+              usage: How long to wait for the editor to answer
         - name: ws-cli editor reveal
           since: 0.6.1
-          synopsis: Reveal a file or folder in the Explorer sidebar
-          description: Show and select a workspace file or folder in the editor's Explorer sidebar without opening it, like the Reveal in Explorer View action. Blocked over SSH.
+          synopsis: Reveal a file or folder in the Explorer
+          description: Select a file or folder in the Explorer sidebar without opening it.
           usage: ws-cli editor reveal <path> [flags]
           mcp:
             name: editor_reveal
@@ -132,246 +293,479 @@ commands:
           options:
             - name: timeout
               default: 3s
-              usage: How long to wait for the editor to answer, such as 10s
+              usage: How long to wait for the editor to answer
         - name: ws-cli editor selection
           since: 0.5.0
-          synopsis: Show the active editor's current selection
-          description: 'Report the active editor''s current selection: file, range, and selected text. Empty when nothing is selected.'
-          usage: ws-cli editor selection
+          synopsis: Show the selected text
+          description: Show the text selected in the active tab, with its file and range. The result is empty when nothing is selected.
+          usage: ws-cli editor selection [flags]
           mcp:
             name: editor_selection
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
         - name: ws-cli editor terminal
           since: 0.6.1
-          synopsis: Open a terminal session in the editor
-          description: Open a new integrated terminal in the running editor window, in the current directory or --cwd, named with --name. Arguments after -- are joined with spaces and run in the new terminal. Blocked over SSH.
+          synopsis: Open a terminal in the editor
+          description: Open a terminal in the editor window, in the current folder. Put a command after `--` to run it in the new terminal.
           usage: ws-cli editor terminal [-- command...] [flags]
           options:
             - name: cwd
               default: .
-              usage: Working directory for the terminal
+              usage: Folder the terminal starts in
             - name: name
-              usage: Terminal tab name
+              usage: Name of the terminal tab
             - name: timeout
               default: 3s
-              usage: How long to wait for the editor to answer, such as 10s
+              usage: How long to wait for the editor to answer
     - name: ws-cli feature
       since: 0.2.0
-      synopsis: Install additional pre-configured features
-      description: 'Install and inspect optional workspace features: Ansible playbooks that add tools on top of the base image. Ships a curated set and picks up your own from ~/.ws/features.d; --root reads features from another directory instead.'
+      synopsis: Install optional tools
+      description: Install and inspect features, the Ansible playbooks that add tools to the workspace. A set of them ships with the workspace. Put your own in `~/.ws/features.d`.
       example: |-
         # List the features you can install
         ws-cli feature list
 
-        # Install one, skipping its VS Code extensions
+        # Install a feature without its VS Code extensions
         ws-cli feature install redis --skip-extensions
-      options:
-        - name: root
-          usage: Root directory of additional features
       commands:
-        - name: ws-cli feature info
-          since: 0.2.0
-          synopsis: Show detailed information about a feature
-          description: Show a feature's description and the options it accepts, each with its default.
-          usage: ws-cli feature info <name> [flags]
-          mcp:
-            name: feature_info
-            access: read
-          options:
-            - name: store
-              default: "false"
-              usage: Also read the ws-feature-<name> packages in the feature stores
         - name: ws-cli feature install
           since: 0.2.0
-          synopsis: Install additional pre-configured features
-          description: Run a feature's playbook to install it. A name with no local playbook installs from a ws-feature-<name> package in the feature stores. Pass variables with --opt KEY=VAL, and skip parts you do not want with --skip-extensions, --skip-completion, or --skip-repository.
+          synopsis: Install a feature
+          description: Install a feature by running its playbook. A name without a local playbook is installed from the feature stores. Set its options with `--opt`, and leave out parts of it with the `--skip-*` flags.
           usage: ws-cli feature install <name> [flags]
+          guide: |
+            ## Find a feature
+
+            List the features, then read the options of one:
+
+            ```sh
+            ws-cli feature list
+            ws-cli feature show dotnet
+            ```
+
+            ## Install it
+
+            ```sh
+            ws-cli feature install dotnet
+            ```
+
+            Set an option with `--opt`, as often as you need:
+
+            ```sh
+            ws-cli feature install dotnet --opt version=11.0
+            ```
+
+            Skip the parts you do not want:
+
+            ```sh
+            ws-cli feature install dotnet --skip-extensions --skip-completion
+            ```
+
+            ## Keep it after a recreate
+
+            A feature installs into the container, not onto a volume. List the features you always need in `WS_FEATURES_ADDITIONAL`, and every new container installs them:
+
+            ```sh
+            WS_FEATURES_ADDITIONAL="dotnet jupyter"
+            ```
+
+            Set the options of a feature at boot with `WS_FEATURES_<NAME>_OPTS`, separated by semicolons:
+
+            ```sh
+            WS_FEATURES_<NAME>_OPTS="version=11.0;skip_extensions=true"
+            ```
+
+            ## Write your own
+
+            Start from the boilerplate, edit it, then install it by name:
+
+            ```sh
+            ws-cli feature new redis > ~/.ws/features.d/redis.yaml
+            ws-cli feature install redis
+            ```
+
+            Your playbook wins over a shipped feature with the same name.
+
+            ## Install from a store
+
+            When no local playbook has the name, the command looks for a `ws-feature-<name>` package in the stores of `WS_FEATURES_STORES`. See what they offer:
+
+            ```sh
+            ws-cli feature list --store
+            ```
           options:
             - name: opt
               default: '[]'
-              usage: Optional variables to use during installation, from the ones feature info lists
+              usage: Set an option of the feature, as key=value
+            - name: root
+              usage: Read the features from this folder only
             - name: skip-completion
               default: "false"
-              usage: Skip configuring shell completion
+              usage: Skip the shell completion
             - name: skip-extensions
               default: "false"
-              usage: Skip installing VS Code extensions
+              usage: Skip the VS Code extensions
             - name: skip-repository
               default: "false"
-              usage: Skip enabling the vendor APT repository
+              usage: Skip the APT repository of the vendor
         - name: ws-cli feature list
           since: 0.2.0
-          synopsis: List available features that can be installed
-          description: 'List the features you can install, marking where each comes from: the shipped set, a workspace override, your own ~/.ws/features.d, or the feature stores.'
+          synopsis: List the features you can install
+          description: List the features you can install, with a note on the ones that did not ship with the workspace.
           usage: ws-cli feature list [flags]
           aliases:
             - ls
+          output: |2
+              Features Available ─────────────────────────────────────────── 2
+
+              • dotnet — Install the .NET SDK
+              • php    — Install PHP
+
+              Quick actions
+                ws-cli feature install <name>  Install a feature
+                ws-cli feature show <name>     Show a feature and its options
           mcp:
             name: feature_list
             access: read
+            flags:
+                - json
           options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: root
+              usage: Read the features from this folder only
             - name: store
               default: "false"
-              usage: Also read the ws-feature-<name> packages in the feature stores
+              usage: Also read the feature stores
         - name: ws-cli feature new
           since: 0.2.0
-          synopsis: Print boilerplate for a custom feature playbook
-          description: Print a starter feature playbook to stdout. Redirect it into ~/.ws/features.d/<name>.yaml, extend it, then install it with "ws-cli feature install <name>".
+          synopsis: Print a starter playbook for a feature
+          description: Print a playbook to build your own feature from. Save it in `~/.ws/features.d`, edit it, then install it by name.
           usage: ws-cli feature new [name]
           example: |-
-            # Start a custom feature in your own features folder
+            # Start your own feature
             ws-cli feature new redis > ~/.ws/features.d/redis.yaml
-        - name: ws-cli feature store
-          since: 0.2.0
-          synopsis: Show the feature stores and whether each answers
-          description: List the OCI channels in WS_FEATURES_STORES, in priority order, and whether each registry answers.
-          usage: ws-cli feature store
+        - name: ws-cli feature show
+          since: 0.8.0
+          synopsis: Show a feature and its options
+          description: Show what a feature installs and the options it accepts, each with its default.
+          usage: ws-cli feature show <name> [flags]
+          output: |2
+              dotnet ─────────────────────────────────────────────────────────
+
+              Install the .NET SDK
+
+              Options
+              skip_extensions  false
+              version          10.0
           mcp:
-            name: feature_store
+            name: feature_show
+            access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: root
+              usage: Read the features from this folder only
+            - name: store
+              default: "false"
+              usage: Also read the feature stores
+        - name: ws-cli feature stores
+          since: 0.8.0
+          synopsis: List the feature stores and their state
+          description: List the stores in `WS_FEATURES_STORES` in the order they are searched, and whether each one answers.
+          usage: ws-cli feature stores [flags]
+          mcp:
+            name: feature_stores
             access: read
             when:
                 - features.stores
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
     - name: ws-cli info
       since: 0.2.0
-      synopsis: Display workspace information
-      description: 'Report facts about the running workspace: version, effective environment, installed extensions, live resource metrics, and uptime.'
+      synopsis: Show facts about the workspace
+      description: Show the versions, addresses, paths, extensions, resource usage and uptime of the workspace.
       example: |-
         # Show the installed versions
         ws-cli info version
 
         # Watch live resource usage
-        ws-cli info metrics
+        ws-cli info metrics --watch
+
+        # Reach a local port from the node of the workspace
+        ws_node_ip=$(ws-cli info ip node --raw); ssh -N -R "3001:${ws_node_ip}:3001" "${ws_node_ip}"
       commands:
-        - name: ws-cli info env
-          since: 0.2.0
-          synopsis: Display effective workspace environment variables
-          description: 'Print every WS_* variable in effect, sorted: the resolved environment the workspace booted with.'
-          usage: ws-cli info env
         - name: ws-cli info extensions
           since: 0.2.0
-          synopsis: Display installed extensions
-          description: List the installed VS Code extensions with their versions.
-          usage: ws-cli info extensions
+          synopsis: List the installed VS Code extensions
+          description: List the VS Code extensions installed in the workspace, with their versions.
+          usage: ws-cli info extensions [flags]
           mcp:
             name: info_extensions
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+        - name: ws-cli info ip
+          since: 0.8.0
+          synopsis: Show the IP addresses of the workspace
+          description: Show the IP address of the workspace container or of the node it runs on.
+          commands:
+            - name: ws-cli info ip internal
+              since: 0.8.0
+              synopsis: Show the IP address of the workspace
+              description: Show the IP address of the workspace container. Other containers on its network reach it there.
+              usage: ws-cli info ip internal [flags]
+              mcp:
+                name: info_ip_internal
+                access: read
+                flags:
+                    - json
+              options:
+                - name: json
+                  default: "false"
+                  usage: Print the result as JSON
+                - name: raw
+                  default: "false"
+                  usage: Print the bare value without styling
+            - name: ws-cli info ip node
+              since: 0.8.0
+              synopsis: Show the IP address of the node
+              description: Show the IP address of the machine that runs the workspace, which is the default gateway of the container.
+              usage: ws-cli info ip node [flags]
+              mcp:
+                name: info_ip_node
+                access: read
+                flags:
+                    - json
+              options:
+                - name: json
+                  default: "false"
+                  usage: Print the result as JSON
+                - name: raw
+                  default: "false"
+                  usage: Print the bare value without styling
         - name: ws-cli info metrics
           since: 0.2.0
-          synopsis: Display workspace metrics
-          description: 'Show live resource usage: CPU, memory, disk, and file descriptors, plus GPU with --gpu.'
+          synopsis: Show live resource usage
+          description: Show how much CPU, memory, disk and how many file descriptors the workspace uses. Use `--gpu` to add the GPU.
           usage: ws-cli info metrics [flags]
           mcp:
             name: info_metrics
             access: read
             flags:
                 - gpu
+                - json
           options:
             - name: gpu
               default: "false"
-              usage: Include GPU metrics
+              usage: Include the GPU
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: watch
+              default: "false"
+              usage: Refresh the numbers until you press q
+        - name: ws-cli info path
+          since: 0.8.0
+          synopsis: Show the paths of the workspace
+          description: Show the path of the workspace root, a log file or the VS Code settings file.
+          commands:
+            - name: ws-cli info path home
+              since: 0.8.0
+              synopsis: Show the path of the workspace root
+              description: Show the folder the editor opens, which `WS_SERVER_ROOT` sets.
+              usage: ws-cli info path home [flags]
+              output: |2
+                  Workspace Home Path ────────────────────────────────────────────
+
+                  Path  /workspace
+              mcp:
+                name: info_path_home
+                access: read
+                flags:
+                    - json
+              options:
+                - name: json
+                  default: "false"
+                  usage: Print the result as JSON
+                - name: raw
+                  default: "false"
+                  usage: Print the bare value without styling
+            - name: ws-cli info path log
+              since: 0.8.0
+              synopsis: Show the path of a log file
+              description: 'Show the path of a workspace log: main, metrics, mcp, docker or cloudflared. Use `ws-cli logs` to read it.'
+              usage: ws-cli info path log <name> [flags]
+              mcp:
+                name: info_path_log
+                access: read
+                flags:
+                    - json
+              options:
+                - name: json
+                  default: "false"
+                  usage: Print the result as JSON
+                - name: raw
+                  default: "false"
+                  usage: Print the bare value without styling
+            - name: ws-cli info path vscode-settings
+              since: 0.8.0
+              synopsis: Show the path of the VS Code settings file
+              description: Show the path of your VS Code settings file. Use `--workspace` for the one of the workspace folder.
+              usage: ws-cli info path vscode-settings [flags]
+              mcp:
+                name: info_path_vscode_settings
+                access: read
+                flags:
+                    - workspace
+                    - json
+              options:
+                - name: json
+                  default: "false"
+                  usage: Print the result as JSON
+                - name: raw
+                  default: "false"
+                  usage: Print the bare value without styling
+                - name: workspace
+                  default: "false"
+                  usage: Show the path of the workspace settings instead
         - name: ws-cli info uptime
           since: 0.2.0
-          synopsis: Display the workspace uptime
-          description: Show when the workspace session started and how long it has been running.
-          usage: ws-cli info uptime
+          synopsis: Show how long the workspace has been running
+          description: Show when the workspace started and how long it has been running.
+          usage: ws-cli info uptime [flags]
           mcp:
             name: info_uptime
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
         - name: ws-cli info version
           since: 0.2.0
-          synopsis: Display installed workspace versions
-          description: Print the versions of the workspace, ws-cli, and VS Code.
-          usage: ws-cli info version
+          synopsis: Show the installed versions
+          description: Show the version of the workspace, of ws-cli and of VS Code.
+          usage: ws-cli info version [flags]
           mcp:
             name: info_version
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
     - name: ws-cli log
       since: 0.2.0
-      synopsis: Log messages
-      description: Emit styled, level-tagged log lines in the same formatting the startup scripts use. --pipe runs each line of piped input through the logger.
+      synopsis: Print log lines in the workspace style
+      description: Print log lines like the ones the startup scripts write. Each level is a command. Use `--pipe` to log every line of another command.
       example: |-
-        # Emit an info-level line
+        # Print an info line
         ws-cli log info "starting up"
 
-        # Nest a warning under it with a timestamp
+        # Print a warning under it, with the time
         ws-cli log warn "slow response" --indent 1 --stamp
-      options:
-        - name: pipe
-          shorthand: p
-          default: "false"
-          usage: Loop through piped output
       commands:
         - name: ws-cli log debug
           since: 0.2.0
-          synopsis: Log debugging messages
-          description: Emit a log line at debug level in the workspace style, the same formatting the startup scripts use. --indent nests it under a preceding line, --stamp prefixes a timestamp.
-          usage: ws-cli log debug message [flags]
+          synopsis: Print a debug line
+          description: Print a message as a debug line in the workspace style. Use `--indent` to nest it under the line before it. Use `--pipe` instead of a message to log every line of stdin.
+          usage: ws-cli log debug <message> [flags]
           options:
             - name: indent
-              shorthand: i
               default: "0"
-              usage: Desired prefixed indentation
-            - name: stamp
-              shorthand: s
+              usage: Number of levels to indent the line
+            - name: pipe
               default: "false"
-              usage: Prefix message with current timestamp
+              usage: Log every line of stdin
+            - name: stamp
+              default: "false"
+              usage: Start the line with the current time
         - name: ws-cli log error
           since: 0.2.0
-          synopsis: Log error messages
-          description: Emit a log line at error level in the workspace style, the same formatting the startup scripts use. --indent nests it under a preceding line, --stamp prefixes a timestamp.
-          usage: ws-cli log error message [flags]
+          synopsis: Print an error line
+          description: Print a message as an error line in the workspace style. Use `--indent` to nest it under the line before it. Use `--pipe` instead of a message to log every line of stdin.
+          usage: ws-cli log error <message> [flags]
           options:
             - name: indent
-              shorthand: i
               default: "0"
-              usage: Desired prefixed indentation
-            - name: stamp
-              shorthand: s
+              usage: Number of levels to indent the line
+            - name: pipe
               default: "false"
-              usage: Prefix message with current timestamp
+              usage: Log every line of stdin
+            - name: stamp
+              default: "false"
+              usage: Start the line with the current time
         - name: ws-cli log info
           since: 0.2.0
-          synopsis: Log information messages
-          description: Emit a log line at info level in the workspace style, the same formatting the startup scripts use. --indent nests it under a preceding line, --stamp prefixes a timestamp.
-          usage: ws-cli log info message [flags]
+          synopsis: Print an info line
+          description: Print a message as an info line in the workspace style. Use `--indent` to nest it under the line before it. Use `--pipe` instead of a message to log every line of stdin.
+          usage: ws-cli log info <message> [flags]
+          output: |
+            info    - hello
           options:
             - name: indent
-              shorthand: i
               default: "0"
-              usage: Desired prefixed indentation
-            - name: stamp
-              shorthand: s
+              usage: Number of levels to indent the line
+            - name: pipe
               default: "false"
-              usage: Prefix message with current timestamp
+              usage: Log every line of stdin
+            - name: stamp
+              default: "false"
+              usage: Start the line with the current time
         - name: ws-cli log stamp
           since: 0.2.0
-          synopsis: Log the current timestamp
-          description: Print just the current timestamp in the workspace log style, to mark phases in a startup log.
-          usage: ws-cli log stamp
+          synopsis: Print the current time as a log line
+          description: Print the current time in the workspace log style. Use it to mark a phase in a startup log. With `--pipe`, every line of stdin gets the time.
+          usage: ws-cli log stamp [flags]
+          options:
+            - name: pipe
+              default: "false"
+              usage: Log every line of stdin
         - name: ws-cli log warn
           since: 0.2.0
-          synopsis: Log warning messages
-          description: Emit a log line at warn level in the workspace style, the same formatting the startup scripts use. --indent nests it under a preceding line, --stamp prefixes a timestamp.
-          usage: ws-cli log warn message [flags]
+          synopsis: Print a warn line
+          description: Print a message as a warn line in the workspace style. Use `--indent` to nest it under the line before it. Use `--pipe` instead of a message to log every line of stdin.
+          usage: ws-cli log warn <message> [flags]
           options:
             - name: indent
-              shorthand: i
               default: "0"
-              usage: Desired prefixed indentation
-            - name: stamp
-              shorthand: s
+              usage: Number of levels to indent the line
+            - name: pipe
               default: "false"
-              usage: Prefix message with current timestamp
+              usage: Log every line of stdin
+            - name: stamp
+              default: "false"
+              usage: Start the line with the current time
     - name: ws-cli logs
       since: 0.2.0
-      synopsis: Retrieve workspace logs
-      description: 'Read a workspace daemon''s log: the main log by default, or --target metrics|mcp|docker|cloudflared. Filter by --level and limit with --tail.'
+      synopsis: Show the workspace logs
+      description: Show the main log of the workspace. Use `--target` to read another one. Narrow it down with `--level` and `--tail`.
       usage: ws-cli logs [flags]
       example: |-
-        # Stream errors live, starting from the last 100 lines
-        ws-cli logs --level=error --tail=100 --follow
+        # Follow the errors, from the last 100 lines on
+        ws-cli logs --level error --tail 100 --follow
 
-        # Read a specific target instead of the main log
+        # Read the metrics log
         ws-cli logs --target metrics
       mcp:
         name: logs
@@ -384,342 +778,494 @@ commands:
         - name: follow
           shorthand: f
           default: "false"
-          usage: Follow log output in real-time
+          usage: Keep printing new lines until you stop
         - name: level
-          shorthand: l
-          usage: Filter by log level (debug|info|warn|error)
+          usage: Show only the lines of this level (debug, info, warn, error)
         - name: tail
-          shorthand: t
           default: "0"
-          usage: Number of lines to show from the end (0 for all)
+          usage: Show only this many lines from the end (0 for all)
         - name: target
           default: main
-          usage: Log target to read (main|metrics|mcp|docker|cloudflared)
+          usage: Log to read (main, metrics, mcp, docker, cloudflared)
     - name: ws-cli port
       since: 0.6.2
-      synopsis: Share and list the workspace's ports
-      description: Make a forwarded port public on its proxy-domain host without the workspace sign-in, list the listening ports and which are public, and tidy the editor's Ports tab.
+      synopsis: Share and list workspace ports
+      description: Make a port public without a sign-in, see which ports are listening, and close the ones the editor no longer needs.
       example: |-
-        # Share a dev server until Ctrl+C
+        # Share port 8000
         ws-cli port share 8000
 
-        # End a share from any terminal
+        # Stop sharing it, from any terminal
         ws-cli port unshare 8000
 
-        # See what is listening and what is public
+        # List the ports and which are public
         ws-cli port list
 
-        # Close the unused ports in the editor's Ports tab
-        ws-cli port clear
+        # Close the unused ports
+        ws-cli port prune
       commands:
-        - name: ws-cli port clear
-          since: 0.6.2
-          synopsis: Close the unused ports in the editor's Ports tab
-          description: Close the forwarded ports in the editor's Ports tab whose process has exited. A port with a live process stays.
-          usage: ws-cli port clear
         - name: ws-cli port list
           since: 0.6.2
           synopsis: List the listening ports and which are public
-          description: List the TCP ports listening in the workspace, other than the editor's own, whether each one is public or private, its public URLs, and its state in the editor's Ports tab.
-          usage: ws-cli port list
+          description: List the TCP ports that listen in the workspace, except those of the editor itself. Each port shows whether it is public, its public URLs and its state in the Ports view.
+          usage: ws-cli port list [flags]
           mcp:
             name: port_list
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+        - name: ws-cli port prune
+          since: 0.8.0
+          synopsis: Close the unused ports in the Ports view
+          description: Close the ports in the Ports view of the editor whose process has exited. Ports in use stay.
+          usage: ws-cli port prune [flags]
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
         - name: ws-cli port share
           since: 0.6.2
-          synopsis: Make a forwarded port public until you stop
-          description: Make a port answer on its proxy-domain host without the workspace sign-in, and keep it public while this command runs. Prints the public URLs; Ctrl+C, or `ws-cli port unshare` from any terminal, makes the port private again. Needs WS_SERVER_PROXY_ALLOW_PUBLIC and WS_SERVER_PROXY_DOMAIN. The /proxy/<port>/ path always needs sign-in.
+          synopsis: Share a port until you stop
+          description: Make a port public on its own host, without the workspace sign-in, while this command runs. It prints the public URLs. Press Ctrl+C to stop, or run `ws-cli port unshare`. It needs `WS_SERVER_PROXY_ALLOW_PUBLIC` and `WS_SERVER_PROXY_DOMAIN`.
           usage: ws-cli port share <port>
+          guide: |
+            ## Allow public ports
+
+            A port can be public only when the workspace allows it and has a proxy domain. Set both before the container starts:
+
+            - `WS_SERVER_PROXY_ALLOW_PUBLIC=true`
+            - `WS_SERVER_PROXY_DOMAIN=ws.example.com`
+
+            ## Share a port
+
+            Listen on `0.0.0.0`. The proxy cannot reach a server that listens only on `127.0.0.1`.
+
+            ```sh
+            npx vite --host 0.0.0.0 --port 8000
+            ```
+
+            Then share it from another terminal:
+
+            ```sh
+            ws-cli port share 8000
+            ```
+
+            The command prints the public URL, such as `https://8000.ws.example.com`. The port stays public while the command runs.
+
+            ## Stop sharing
+
+            Press Ctrl+C, or end the share from any terminal:
+
+            ```sh
+            ws-cli port unshare 8000
+            ```
+
+            Every port is private again when the workspace restarts.
+
+            ## Share with a few people
+
+            Anyone with the URL can open a public port. To ask for a token too, serve a folder with one:
+
+            ```sh
+            ws-cli serve dir ./dist --share --token
+            ```
+
+            The printed URL carries the token. A request without it gets `401`.
         - name: ws-cli port unshare
           since: 0.6.2
           synopsis: Make a public port private
-          description: 'End the share of a public port, whoever holds it: a `ws-cli port share` in another terminal exits, and a share set in the editor''s Ports view goes back to private.'
+          description: Make a public port private, whoever shared it. A running `ws-cli port share` stops, and a port shared in the Ports view of the editor turns private.
           usage: ws-cli port unshare <port>
     - name: ws-cli secrets
       since: 0.2.0
-      synopsis: Manage encryption and decryption of secrets
-      description: 'Encrypt and decrypt values under a master key, and generate the keys themselves. Encrypted values are what the seed engine''s secrets: map stores and decrypts at boot.'
+      synopsis: Encrypt and decrypt secrets
+      description: Encrypt values under a master key, decrypt them, and create the key. A seed decrypts them again when a container starts.
       example: |-
-        # Generate a master key
-        ws-cli secrets generate master
+        # Create a master key
+        ws-cli secrets new-key --output ~/.ws/master.key
 
-        # Encrypt a value under it
+        # Encrypt a value with it
         ws-cli secrets encrypt "s3cr3t" --master ~/.ws/master.key
-      options:
-        - name: force
-          default: "false"
-          usage: Overwrite existing files
-        - name: master
-          usage: Master key or path to key file
-        - name: mode
-          usage: File permissions (e.g., 0o600, 384), only when --output is used
-        - name: output
-          usage: Write output to file instead of stdout
-        - name: raw
-          default: "false"
-          usage: Output without styling
       commands:
         - name: ws-cli secrets decrypt
           since: 0.2.0
-          synopsis: Decrypt an encrypted value
-          description: Decrypt a value produced by encrypt, under the master key. Reads from the argument or stdin (-); writes the plaintext to stdout, or a file with --output.
-          usage: ws-cli secrets decrypt <encrypted|->
+          synopsis: Decrypt a value
+          description: Decrypt a value from `ws-cli secrets encrypt` and print the secret. Pass `-` to read the value from stdin.
+          usage: ws-cli secrets decrypt <value> [flags]
+          options:
+            - name: force
+              shorthand: f
+              default: "false"
+              usage: Overwrite existing files
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: master
+              usage: Master key, or the path to a file that holds it
+            - name: mode
+              usage: Permissions of the --output file, such as 0o600
+            - name: output
+              usage: Write the result to this file
+            - name: raw
+              default: "false"
+              usage: Print the bare value without styling
         - name: ws-cli secrets encrypt
           since: 0.2.0
-          synopsis: Encrypt a plaintext value
-          description: Encrypt a value under the master key. Reads the plaintext from the argument or stdin (-); writes the ciphertext to stdout, or a file with --output.
-          usage: ws-cli secrets encrypt <plaintext|->
-        - name: ws-cli secrets generate
-          since: 0.2.0
-          synopsis: Generate master keys or login password hashes
-          description: 'Generate the credentials the workspace needs: a master key for secrets, or a login password hash for the server.'
-          commands:
-            - name: ws-cli secrets generate login
-              since: 0.2.0
-              synopsis: Generate a workspace password hash for authentication
-              description: Prompt for a password and print its hash for the workspace server login (WS_AUTH_PASSWORD). Store the hash, never the password.
-              usage: ws-cli secrets generate login
-            - name: ws-cli secrets generate master
-              since: 0.2.0
-              synopsis: Generate a cryptographically secure master key
-              description: Generate a random master key, printed base64-encoded, for encrypt, decrypt, and the seed engine. --length sets the byte size (default 32).
-              usage: ws-cli secrets generate master [flags]
-              options:
-                - name: length
-                  default: "32"
-                  usage: Key length in bytes
+          synopsis: Encrypt a value
+          description: Encrypt a value under the master key and print the result. Pass `-` to read the value from stdin.
+          usage: ws-cli secrets encrypt <value> [flags]
+          guide: |
+            ## Create a master key
+
+            You need one key to encrypt and decrypt. Create it once and keep it safe:
+
+            ```sh
+            ws-cli secrets new-key --output ~/.ws/master.key
+            ```
+
+            The file is readable only by you. A value encrypted under a lost key cannot be recovered.
+
+            ## Encrypt a value
+
+            Pass `-` to read the value from stdin, which keeps it out of your shell history:
+
+            ```sh
+            ws-cli secrets encrypt - --master ~/.ws/master.key < token.txt
+            ```
+
+            Write the result to a file with `--output`:
+
+            ```sh
+            ws-cli secrets encrypt - --master ~/.ws/master.key --output token.enc < token.txt
+            ```
+
+            ## Where the key comes from
+
+            The first of these wins:
+
+            1. `--master`, a path to a key file or the key itself
+            2. `WS_SECRETS_MASTER_KEY`, the key or `file:<path>`
+            3. The file `/run/secrets/workspace/secrets/master_key`
+
+            Check the path you pass to `--master`. When no file exists there, the path itself becomes the key.
+
+            ## Use it in a seed
+
+            Store the encrypted value in the `secrets:` map of `.seed.yaml`. Read `ws-cli seed apply --help` to put it in a file.
+
+            ## Read it back
+
+            ```sh
+            ws-cli secrets decrypt - --master ~/.ws/master.key --raw < token.enc
+            ```
+          options:
+            - name: force
+              shorthand: f
+              default: "false"
+              usage: Overwrite existing files
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: master
+              usage: Master key, or the path to a file that holds it
+            - name: mode
+              usage: Permissions of the --output file, such as 0o600
+            - name: output
+              usage: Write the result to this file
+            - name: raw
+              default: "false"
+              usage: Print the bare value without styling
+        - name: ws-cli secrets hash-password
+          since: 0.8.0
+          synopsis: Hash a password for the workspace sign-in
+          description: Hash a password for `WS_AUTH_PASSWORD`. The command asks for the password in a terminal, and reads it from stdin in a script. Store the hash, never the password.
+          usage: ws-cli secrets hash-password [flags]
+          options:
+            - name: force
+              shorthand: f
+              default: "false"
+              usage: Overwrite existing files
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: mode
+              usage: Permissions of the --output file, such as 0o600
+            - name: output
+              usage: Write the result to this file
+            - name: raw
+              default: "false"
+              usage: Print the bare value without styling
         - name: ws-cli secrets materialize
           since: 0.5.0
-          synopsis: Project the configured master key to its conventional secret path
-          description: Persist WS_SECRETS_MASTER_KEY to /run/secrets/workspace/secrets/master_key so the key outlives the editor's environment scrub. A no-op when the key is unset or the path already holds one.
+          synopsis: Write the master key to its secret file
+          description: Write the key in `WS_SECRETS_MASTER_KEY` to `/run/secrets/workspace/secrets/master_key`. The startup scripts run it, because the editor hides the variable from its terminals. It changes nothing when the file exists.
           usage: ws-cli secrets materialize
+        - name: ws-cli secrets new-key
+          since: 0.8.0
+          synopsis: Create a master key
+          description: Create a random master key and print it in base64. Store it safely, because you need it to decrypt what you encrypt with it.
+          usage: ws-cli secrets new-key [flags]
+          options:
+            - name: force
+              shorthand: f
+              default: "false"
+              usage: Overwrite existing files
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: length
+              default: "32"
+              usage: Length of the key in bytes
+            - name: mode
+              usage: Permissions of the --output file, such as 0o600
+            - name: output
+              usage: Write the result to this file
+            - name: raw
+              default: "false"
+              usage: Print the bare value without styling
     - name: ws-cli seed
       since: 0.5.0
-      synopsis: Project declarative content onto the filesystem
-      description: Copy files and apply small edits from a seed source onto the filesystem at boot. Bare files mirror verbatim; a .seed.yaml manifest overlays behavior (copy, merge, append) and decrypts secrets under the master key. Point --source at a mounted volume to seed a container from durable storage.
+      synopsis: Seed files into the workspace
+      description: Copy files and make small edits from a seed folder. Every new container does this when it starts. A `.seed.yaml` file in the folder describes merges, templates and secrets.
       example: |-
-        # Preview what apply would write
-        ws-cli seed ls --source /mnt/seed
+        # List what a seed folder writes
+        ws-cli seed list --source /mnt/seed
 
-        # Apply it, overwriting existing destinations
+        # Apply it and overwrite existing files
         ws-cli seed apply --source /mnt/seed --force
-      options:
-        - name: source
-          usage: Seed source directory
       commands:
         - name: ws-cli seed apply
           since: 0.5.0
-          synopsis: Project seed content onto the filesystem
-          description: 'Apply the seed source to the filesystem: mirror bare files and run the .seed.yaml operations. Writes only where the destination is missing unless --force; pass destinations to limit the run to those paths.'
-          usage: ws-cli seed apply [dest...] [flags]
+          synopsis: Apply the seed
+          description: Write the files of the seed folder to their destinations. A destination that exists is kept, unless you pass `--force`. Pass paths to apply only those destinations.
+          usage: ws-cli seed apply [path...] [flags]
+          guide: |
+            ## Seed a file
+
+            The path below the source is the path on disk. Put a file in `~/.ws/seed.d`, then apply it:
+
+            ```sh
+            mkdir -p ~/.ws/seed.d/home/kloud/.ssh
+            cp ~/.ssh/config ~/.ws/seed.d/home/kloud/.ssh/config
+            ws-cli seed apply
+            ```
+
+            Every new container applies the same source at boot. Keep `~/.ws` on a volume.
+
+            ## Merge, append and add lines
+
+            Describe anything other than a plain copy in `~/.ws/seed.d/.seed.yaml`, by destination:
+
+            ```yaml
+            version: v1
+
+            seeds:
+              ~/.zshenv:
+                op: lineinfile
+                content: "export EDITOR=vim\n"
+
+              ~/.config/app/settings.json:
+                op: merge
+                force: true
+                content: '{"telemetry": false}'
+            ```
+
+            | Operation | What it does |
+            | --- | --- |
+            | `copy` | Writes the content as it is |
+            | `merge` | Merges JSON, YAML or TOML into the file |
+            | `append`, `prepend` | Adds the content at the end or the start |
+            | `block` | Keeps one marked block up to date |
+            | `lineinfile` | Keeps one line in place |
+
+            ## Add a secret
+
+            Encrypt the value, store the result under `secrets:`, and use it in a template:
+
+            ```yaml
+            version: v1
+
+            secrets:
+              TOKEN: file:/home/kloud/.ws/token.enc
+
+            seeds:
+              ~/.config/app/token:
+                template: true
+                content: "${secrets.TOKEN}"
+            ```
+
+            ## Preview and overwrite
+
+            See what would be written, without writing it:
+
+            ```sh
+            ws-cli seed list
+            ```
+
+            An existing destination is kept. Overwrite one with `--force`:
+
+            ```sh
+            ws-cli seed apply ~/.config/app/settings.json --force
+            ```
           options:
             - name: force
+              shorthand: f
               default: "false"
-              usage: Overwrite existing destinations
+              usage: Overwrite existing files
             - name: master
-              usage: Master key or path to key file
-        - name: ws-cli seed ls
-          since: 0.5.0
-          synopsis: List seed destinations and their behaviors
-          description: 'List what apply would write, without touching the filesystem: each destination with its operation and whether it carries a secret or a template.'
-          usage: ws-cli seed ls
+              usage: Master key, or the path to a file that holds it
+            - name: source
+              usage: Folder that holds the seed
+        - name: ws-cli seed list
+          since: 0.8.0
+          synopsis: List what the seed writes
+          description: List the destinations of the seed without writing them. Each one shows its operation, and whether it holds a secret or a template.
+          usage: ws-cli seed list [flags]
+          output: |2
+              Seed Entries ───────────────────────────────────────────────── 1
+
+              • /etc/a.conf — copy
           mcp:
-            name: seed_ls
+            name: seed_list
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
+            - name: source
+              usage: Folder that holds the seed
         - name: ws-cli seed rotate
           since: 0.5.0
-          synopsis: Re-encrypt managed secrets under a new master key
-          description: 'Re-encrypt every managed secret from the old master key (--master) to a new one (--new-master), in place. All-or-nothing: it verifies every secret decrypts before writing anything.'
+          synopsis: Change the master key of the seed
+          description: Encrypt every secret of the seed again under a new master key. Pass the current key with `--master` and the new one with `--new-master`. Nothing is written unless every secret decrypts.
           usage: ws-cli seed rotate [flags]
           options:
             - name: master
-              usage: Current master key or path to key file
+              usage: Master key, or the path to a file that holds it
             - name: new-master
-              usage: New master key or path to key file
+              usage: New master key, or the path to a file that holds it
+            - name: source
+              usage: Folder that holds the seed
     - name: ws-cli serve
       since: 0.2.0
-      synopsis: Serve internal assets
-      description: 'Run a small local server: the current directory as a static site, the Prometheus metrics, or the workspace tools for AI agents over MCP.'
+      synopsis: Serve files, metrics or tools over HTTP
+      description: 'Start a small server: a folder as a website, the workspace metrics, or the workspace tools for AI agents. Each one runs until you stop it.'
       example: |-
-        # Serve the current directory
-        ws-cli serve current
+        # Serve the current folder
+        ws-cli serve dir
 
-        # Serve on a custom port
-        ws-cli serve current --port 38081
+        # Serve another folder on another port
+        ws-cli serve dir ./dist --port 38081
 
-        # Serve it and make it public on its proxy-domain host until Ctrl+C
-        ws-cli serve current --share
+        # Share the current folder until you stop
+        ws-cli serve dir --share
 
-        # Serve the workspace tools to every AI agent over HTTP on 127.0.0.1
+        # Serve the workspace tools to AI agents over HTTP
         ws-cli serve mcp
 
-        # Serve them to one AI agent that starts the server over stdio
+        # Serve them to one agent over stdio
         ws-cli serve mcp --stdio
       commands:
-        - name: ws-cli serve current
-          since: 0.2.0
-          synopsis: Serve current directory as a static site
-          description: Serve the current directory over HTTP as a static site, a quick way to preview built files. With --share the site is also public on its proxy-domain host until you stop it.
-          usage: ws-cli serve current [flags]
+        - name: ws-cli serve dir
+          since: 0.8.0
+          synopsis: Serve a folder as a website
+          description: Serve a folder over HTTP, the current one by default. Use it to preview built files. With `--share` the site is also public until you stop it, and dotfiles, folder listings and links out of the folder answer 404. Use `--token` to require a token. The command creates one and adds it to the URL. Use `--token=file:<path>` for your own, because every user of the container can read `--token=<value>`.
+          usage: ws-cli serve dir [path] [flags]
           options:
             - name: bind
               default: 0.0.0.0
-              usage: Bind address
+              usage: Address to listen on
             - name: port
-              shorthand: p
               default: "38080"
-              usage: Port to serve assets on
+              usage: Port to listen on
             - name: share
               default: "false"
-              usage: Also make the site public on its proxy-domain host until you stop; dotfiles, directory listings and links leaving the folder answer 404
+              usage: Also make the site public until you stop
             - name: token
-              usage: 'Answer only requests that carry a token: the bare flag (auto) generates one and adds it to the printed URL, --token=<value> uses that value, --token=file:<path> reads it from a file; an inline value is readable by every container user in /proc/<pid>/cmdline, so use file: for a value you set'
+              usage: 'Require a token: auto creates one, file:<path> reads one, or pass its value'
         - name: ws-cli serve mcp
           since: 0.6.2
-          synopsis: Serve the workspace tools to AI agents over MCP
-          description: 'Run a Model Context Protocol server for the AI agents in the workspace: one shared server over streamable HTTP on 127.0.0.1 by default, or with --stdio a server on stdin and stdout for a single agent to start. Its tools are the ws-cli commands that opt in: read-only ones by default, the ones that act on the workspace too with WS_AI_MCP_ALLOW_WRITE, narrowed to the groups or tools named in WS_AI_MCP_TOOLS.'
+          synopsis: Serve the workspace tools to AI agents
+          description: Serve ws-cli commands as tools over the Model Context Protocol (MCP), on 127.0.0.1. Agents get the tools that only read. `WS_AI_MCP_ALLOW_WRITE` adds the others, and `WS_AI_MCP_TOOLS` narrows the list. Use `--stdio` when one agent starts the server itself. Use `--token` to require a token. The command creates one and adds it to the URL. Use `--token=file:<path>` for your own, because every user of the container can read `--token=<value>`.
           usage: ws-cli serve mcp [flags]
+          guide: |
+            ## Serve one agent
+
+            The agent starts its own server and talks to it on stdin and stdout. It opens no port and needs no token:
+
+            ```sh
+            claude mcp add --scope user ws -- ws-cli serve mcp --stdio
+            ```
+
+            Any MCP client that can start a command works the same way.
+
+            ## Serve every agent
+
+            Set `WS_AI_MCP_ENABLE=true`, and the workspace starts one shared server at boot. To run one yourself, start it with a token:
+
+            ```sh
+            ws-cli serve mcp --token=file:/run/workspace/mcp-token
+            ```
+
+            Point each agent at `http://127.0.0.1:7180/`, with the token as a bearer header. Write `127.0.0.1`, because `localhost` can resolve to an address the server does not listen on.
+
+            ## Choose the tools
+
+            Each tool runs one command and is named after it. `ws-cli port list` is the tool `port_list`.
+
+            - Agents get the tools that only read.
+            - Set `WS_AI_MCP_ALLOW_WRITE=true` to add the ones that act on the workspace.
+            - Set `WS_AI_MCP_TOOLS` to keep only some groups or tools, such as `editor port_list`.
+
+            Most tools that read take a `json` argument and then answer with JSON. No tool returns the value of a secret.
           options:
             - name: port
-              shorthand: p
               default: "7180"
-              usage: Port to serve MCP on 127.0.0.1
+              usage: Port to listen on
             - name: stdio
               default: "false"
-              usage: Serve one agent on stdin and stdout instead of HTTP
+              usage: Serve one agent on stdin and stdout
             - name: token
-              usage: 'Answer only requests that carry a token: the bare flag (auto) generates one and adds it to the printed URL, --token=<value> uses that value, --token=file:<path> reads it from a file; an inline value is readable by every container user in /proc/<pid>/cmdline, so use file: for a value you set'
+              usage: 'Require a token: auto creates one, file:<path> reads one, or pass its value'
         - name: ws-cli serve metrics
           since: 0.2.0
-          synopsis: Start the Prometheus metrics server
-          description: Serve workspace and container metrics in the Prometheus exposition format, from the collectors chosen with --collectors.
+          synopsis: Serve metrics for Prometheus
+          description: Serve workspace, container and GPU metrics in the format Prometheus reads. Choose the metrics with `--collectors`. Use `--token` to require a token. The command creates one and adds it to the URL. Use `--token=file:<path>` for your own, because every user of the container can read `--token=<value>`.
           usage: ws-cli serve metrics [flags]
           options:
             - name: bind
               default: 0.0.0.0
-              usage: Bind address
+              usage: Address to listen on
             - name: collectors
               default: '[*]'
-              usage: Comma-separated list of collectors to enable (e.g., workspace,container.cpu,gpu)
+              usage: Metrics to serve, separated by commas, such as workspace,container.cpu,gpu
             - name: port
-              shorthand: p
               default: "9100"
-              usage: Port to serve metrics on
+              usage: Port to listen on
             - name: token
-              usage: 'Answer only requests that carry a token: the bare flag (auto) generates one and adds it to the printed URL, --token=<value> uses that value, --token=file:<path> reads it from a file; an inline value is readable by every container user in /proc/<pid>/cmdline, so use file: for a value you set'
-    - name: ws-cli show
-      since: 0.2.0
-      synopsis: Display information about the current workspace instance
-      description: 'Resolve and print facts about this workspace instance: settings, IP addresses, and paths. --raw drops the styling for use in scripts.'
-      example: |-
-        # Resolve a setting by its dotted key
-        ws-cli show env server.port
-
-        # Reverse-tunnel a local port to the workspace node
-        ws_node_ip=$(ws-cli show ip node --raw); ssh -N -R "3001:${ws_node_ip}:3001" "${ws_node_ip}"
-      options:
-        - name: raw
-          default: "false"
-          usage: Output raw value without styling
-      commands:
-        - name: ws-cli show env
-          since: 0.2.0
-          synopsis: Display the resolved value of a workspace environment variable
-          description: Resolve a setting by its dotted key (server.port) and print it with its source and description. The value of a secret setting is shown redacted.
-          usage: ws-cli show env <KEY> [flags]
-          mcp:
-            name: show_env
-            access: read
-          options:
-            - name: as
-              usage: 'Validate the shape and emit as one of: bool, int, list (mutex with --value)'
-            - name: check
-              default: "false"
-              usage: Check whether the variable (or its --deprecated alias) is set, so a startup script can guard on it
-            - name: delimiter
-              usage: Override delimiter for --as=list (defaults to YAML delimiter or space)
-            - name: deprecated
-              usage: Deprecated alias paired with --check
-            - name: or-skip
-              default: "false"
-              usage: Exit 1 (not error) on the natural absence of the chosen projection
-            - name: validate
-              usage: Anchored regex each --as=list token must full-match; rejects fail-closed
-            - name: value
-              default: "false"
-              usage: Emit just the raw resolved value as a single line, for scripts
-        - name: ws-cli show ip
-          since: 0.2.0
-          synopsis: Display IP addresses
-          description: 'Print the workspace''s IP addresses: the internal container address or the node it runs on.'
-          commands:
-            - name: ws-cli show ip internal
-              since: 0.2.0
-              synopsis: Display the internal IP address
-              description: Print the workspace container's internal IP address.
-              usage: ws-cli show ip internal
-              mcp:
-                name: show_ip_internal
-                access: read
-            - name: ws-cli show ip node
-              since: 0.2.0
-              synopsis: Display the node/host IP address
-              description: Print the IP address of the node hosting the workspace.
-              usage: ws-cli show ip node
-              mcp:
-                name: show_ip_node
-                access: read
-        - name: ws-cli show path
-          since: 0.2.0
-          synopsis: Display various paths
-          description: 'Print well-known workspace paths: the home root, a daemon''s log file or the VS Code settings file.'
-          commands:
-            - name: ws-cli show path home
-              since: 0.2.0
-              synopsis: Display the workspace home path
-              description: Print the workspace home (server root) path.
-              usage: ws-cli show path home
-              mcp:
-                name: show_path_home
-                access: read
-            - name: ws-cli show path log
-              since: 0.8.0
-              synopsis: Display the path of a workspace log file
-              description: 'Print the path of a workspace daemon''s log file under the logging directory: main, metrics, mcp, docker or cloudflared.'
-              usage: ws-cli show path log <NAME>
-              mcp:
-                name: show_path_log
-                access: read
-            - name: ws-cli show path vscode-settings
-              since: 0.2.0
-              synopsis: Display the VS Code settings path
-              description: 'Print the path to the VS Code settings file: the user file by default, or the folder''s with --workspace.'
-              usage: ws-cli show path vscode-settings [flags]
-              mcp:
-                name: show_path_vscode_settings
-                access: read
-                flags:
-                    - workspace
-              options:
-                - name: workspace
-                  default: "false"
-                  usage: Get the workspace settings
+              usage: 'Require a token: auto creates one, file:<path> reads one, or pass its value'
     - name: ws-cli template
       since: 0.2.0
-      synopsis: Manage static configuration files
-      description: Copy shared configuration files (linters, formatters) from their global locations into a project, and inspect what they hold.
+      synopsis: Copy shared config files into a project
+      description: Copy the workspace config of a linter or formatter into your project, and read what it holds.
       example: |-
-        # List available templates
+        # List the templates
         ws-cli template list
 
-        # Apply the ruff config to the current project
+        # Apply the ruff config to the current folder
         ws-cli template apply ruff
       commands:
         - name: ws-cli template apply
           since: 0.2.0
-          synopsis: Apply a configuration template to the current project
-          description: Copy a template, a shared config like ruff or markdownlint, into the project at --path (the current directory by default). Fails when the file is already there.
-          usage: ws-cli template apply <template> [flags]
+          synopsis: Apply a template to a project
+          description: Copy a template into the current folder, or into `--path`. A file that exists there is not overwritten.
+          usage: ws-cli template apply <name> [flags]
           mcp:
             name: template_apply
             access: write
@@ -732,28 +1278,50 @@ commands:
               usage: Overwrite existing files
             - name: path
               default: .
-              usage: Target directory path
+              usage: Folder to copy the template into
         - name: ws-cli template list
           since: 0.2.0
-          synopsis: List all available configuration templates
-          description: List the templates you can apply, with their source paths and whether one is already applied here.
-          usage: ws-cli template list
+          synopsis: List the templates
+          description: List the templates with the path each one comes from. A template that is already in the current folder is marked as applied.
+          usage: ws-cli template list [flags]
           aliases:
             - ls
+          output: |2
+              Templates Available ────────────────────────────────────────── 4
+
+              • ansible      — /etc/ansible/ansible.cfg
+              • markdownlint — /etc/markdownlint/config
+              • ruff         — ~/.config/ruff/ruff.toml
+              • yamllint     — /etc/yamllint/config
+
+              Quick actions
+                ws-cli template apply <name>         Apply a template
+                ws-cli template show <name>          Show the contents of a template
+                ws-cli template show --local <name>  Show the copy in the current folder
           mcp:
             name: template_list
             access: read
+            flags:
+                - json
+          options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
         - name: ws-cli template show
           since: 0.2.0
-          synopsis: Display the contents of a configuration template
-          description: 'Display the contents of a configuration template. Available templates: ansible, markdownlint, ruff, yamllint.'
-          usage: ws-cli template show <template> [flags]
+          synopsis: Show the contents of a template
+          description: 'Show the contents of a template: ansible, markdownlint, ruff, yamllint. Use `--local` to show the copy in the current folder.'
+          usage: ws-cli template show <name> [flags]
           mcp:
             name: template_show
             access: read
             flags:
                 - local
+                - json
           options:
+            - name: json
+              default: "false"
+              usage: Print the result as JSON
             - name: local
               default: "false"
-              usage: Show the local version of the template (if applied)
+              usage: Show the copy in the current folder
