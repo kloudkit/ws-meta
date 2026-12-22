@@ -13,6 +13,9 @@
 - ✨ Run the pixi install step as `kloud` without `sudo`; `gh`, `glab`, `rclone`, `sops`, `gcloud` and `dotnet` need no `sudo`
 - ✨ Abort the boot on a failed `WS_FEATURES_ADDITIONAL` install when `WS_STARTUP_FAIL_ON_ERROR` is set
 - ✨ Point installed features at the current `WS_FEATURES_STORES` at boot, so `pixi global update` follows a moved store
+- ✨ Run one shared `ws-cli serve mcp` on `127.0.0.1:7180` with `WS_AI_MCP_ENABLE`, behind the `WS_AI_MCP_TOKEN` bearer token
+- ✨ Generate the MCP token at boot when `WS_AI_MCP_TOKEN` is unset; editor terminals see it in `WS_AI_MCP_TOKEN`
+- ✨ Read the MCP server's log with `ws-cli logs --target mcp` *(ws-cli)*
 
 ### Fixed
 

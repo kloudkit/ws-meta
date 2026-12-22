@@ -15,6 +15,62 @@ envs: ai: mcp_allow_write: {
 		"""
 }
 
+envs: ai: mcp_enable: {
+	anchor:      "run-one-shared-server"
+	type:        "boolean"
+	since:       "0.8.0"
+	description: "Starts one shared MCP server for every agent in the workspace."
+	longDescription: """
+		When `true`, s6 runs `ws-cli serve mcp` at boot on
+		`127.0.0.1:<WS_AI_MCP_PORT>` and restarts it on death. It requires
+		the `WS_AI_MCP_TOKEN` bearer token, which the editor's terminals
+		see in that variable.
+
+		When unset, no server starts; a client can still start its own
+		with `ws-cli serve mcp --stdio`.
+		"""
+}
+
+envs: ai: mcp_port: {
+	anchor:      "run-one-shared-server"
+	type:        "integer"
+	default:     7180
+	since:       "0.8.0"
+	description: "Port on which the shared MCP server listens on `127.0.0.1`."
+	longDescription: """
+		Also the default `--port` of a hand-run `ws-cli serve mcp`. The
+		server listens on loopback only, so neither the container's address
+		nor the editor's port proxy reaches it.
+		"""
+}
+
+envs: ai: mcp_token: {
+	anchor:      "the-bearer-token"
+	type:        "string"
+	secret:      true
+	fromFile:    true
+	since:       "0.8.0"
+	description: "Bearer token the shared MCP server requires."
+	longDescription: """
+		Written at boot to `/run/workspace/mcp-token`
+		*(mode `0600`)*, which the server reads; the editor's terminals see
+		the value as `WS_AI_MCP_TOKEN`. Only used when `WS_AI_MCP_ENABLE`
+		is set.
+
+		A token is one or more of `A-Z`, `a-z`, `0-9`, `.`, `_`, `~`, `+`,
+		`/` and `-`, optionally followed by `=` padding. An unreadable or
+		invalid token leaves the server down.
+
+		**Resolution chain:**
+
+		1. Env literal: `WS_AI_MCP_TOKEN=...`.
+		2. `file:` env value: `WS_AI_MCP_TOKEN=file:/path/to/token`.
+		3. Convention default: file mounted at
+		   `/run/secrets/workspace/ai/mcp_token`.
+		4. Generated at boot *(unset)*.
+		"""
+}
+
 envs: ai: mcp_tools: {
 	anchor:      "narrow-the-tool-list"
 	type:        "list"
