@@ -55,6 +55,8 @@ shared/ws-cli/commands.yaml:
 shared/ws-feature-store/store.yaml:
   - repo: ws-docs
     path: .vitepress/data/fs-store.yaml
+  - repo: ws-docs
+    path: stable/data/fs-store.yaml
 
 ################################## ws-server ###################################
 
