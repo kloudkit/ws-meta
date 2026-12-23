@@ -51,6 +51,7 @@
 - 💥 Write file modes as `0o644`; `ws-cli seed` skips an entry with any other form, and `secrets --mode` refuses it *(ws-cli)*
 - 💥 Rename the MCP tools with their commands, such as `show_env` to `config_show` *(ws-cli)*
 - 💥 Ignore old tool names in `WS_AI_MCP_TOOLS` with a warning; a list of only old names serves no tools *(ws-cli)*
+- 💥 Ship the prompt template at `/etc/starship/config.toml`, beside the other tools' configs; `/etc/workspace/starship` is gone
 
 ## [0.7.0] — 2026-12-16
 
